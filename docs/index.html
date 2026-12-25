@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>紐西蘭南島行程</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="南島行程">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#fff;--ink:#0d2b33;--soft:#48626a;--line:#cfdcdf;--sea:#27a5b6;--land:#fff;--lake:#27a5b6;--shore:#0f6f7d;--route:#c4175c;--on:#fff;--note:#fdeaf1;--fill:#eaf5f6;--link:#0b6573;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#08191d;--ink:#eef7f8;--soft:#a9c1c6;--line:#25424a;--sea:#0f5966;--land:#0b2127;--lake:#2b93a2;--shore:#3d8d99;--route:#ff6da3;--on:#08191d;--note:#35172a;--fill:#10292f;--link:#7bd6e2;color-scheme:dark}}
+:root[data-theme="light"]{--bg:#fff;--ink:#0d2b33;--soft:#48626a;--line:#cfdcdf;--sea:#27a5b6;--land:#fff;--lake:#27a5b6;--shore:#0f6f7d;--route:#c4175c;--on:#fff;--note:#fdeaf1;--fill:#eaf5f6;--link:#0b6573;color-scheme:light}
+:root[data-theme="dark"]{--bg:#08191d;--ink:#eef7f8;--soft:#a9c1c6;--line:#25424a;--sea:#0f5966;--land:#0b2127;--lake:#2b93a2;--shore:#3d8d99;--route:#ff6da3;--on:#08191d;--note:#35172a;--fill:#10292f;--link:#7bd6e2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:0 env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1{font-size:27px;line-height:1.25;font-weight:700}
+h2{font-size:19px;line-height:1.35;font-weight:700;margin:32px 0 10px}
+h3{font-size:17px;font-weight:700}
+a{color:var(--link);text-underline-offset:3px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.small{font-size:14px;line-height:1.5;color:var(--soft)}
+.wrap{padding:0 16px;max-width:680px;margin:0 auto}
+/* 日期列 */
+#strip{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;gap:2px;scrollbar-width:none}
+#strip[hidden]+main{padding-top:env(safe-area-inset-top)}
+#strip::-webkit-scrollbar{display:none}
+#strip button{flex:0 0 48px;min-height:52px;border-radius:10px;text-align:center;font-size:18px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+#strip small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#strip [aria-current]{background:var(--ink);color:var(--bg)}#strip [aria-current] small{color:inherit}
+#strip .today:not([aria-current]){box-shadow:inset 0 0 0 2px var(--route)}
+/* 底部分頁 */
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#tabs a{flex:1;max-width:170px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--soft);font-size:14px;line-height:1.2}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:var(--route);font-weight:700}
+/* 地圖 */
+.map{background:var(--sea);width:100%;height:250px;overflow:hidden}
+.map.all{height:min(128vw,600px)}
+.map svg{display:block;width:100%;height:100%}
+.land{fill:var(--land);stroke:var(--shore);stroke-width:1}.lake{fill:var(--lake)}
+.land,.lake,.rt{vector-effect:non-scaling-stroke}
+.rt{fill:none;stroke:var(--route);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.all .rt{stroke-width:3}
+.pt{fill:var(--land);stroke:var(--ink);stroke-width:2.5}
+.lb{font-size:14px;font-weight:600;fill:var(--ink);stroke:var(--land);stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+.map a:focus-visible .pt{stroke:var(--route)}
+.sc{stroke:var(--ink);stroke-width:2;fill:none}
+.credit{font-size:13px;color:var(--soft);padding:6px 16px 0}
+/* 每日 */
+.head{padding-top:18px}.head .date{color:var(--soft);font-size:16px}
+.head p.sum{margin-top:8px}
+.facts{margin-top:18px;border-top:1px solid var(--line)}
+.facts div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.facts dt{flex:0 0 4em;color:var(--soft)}.facts dd{flex:1;min-width:0}
+.facts dd span{display:block}
+.note{background:var(--note);border-radius:12px;padding:14px 16px;margin-top:20px}
+.note li+li{margin-top:10px}
+.tl li{display:flex;gap:12px;padding:8px 0}
+.tl time{flex:0 0 3.1em;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tl span{flex:1;min-width:0}
+.tl .k time,.tl .k span{color:var(--ink);font-weight:700}
+.tl .now{background:var(--fill);margin:0 -10px;padding:8px 10px;border-radius:10px}
+.tl em{font-style:normal;color:var(--route);font-weight:700;margin-left:8px}
+.who{margin-top:14px}
+.legs li{border-top:1px solid var(--line)}
+.legs a{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0;color:var(--ink);text-decoration:none}
+.legs a>span{flex:1;min-width:0}.legs b{font-weight:600}.legs .small{display:block;font-variant-numeric:tabular-nums}
+.legs i{font-style:normal;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;margin-top:14px;padding:8px 16px;text-align:center}
+.dots li{padding:5px 0 5px 18px;position:relative}.dots li:before{content:"";position:absolute;left:3px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:4px}.links a{display:inline-flex;align-items:center;min-height:44px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:30px 0 10px;border-top:1px solid var(--line)}
+.pn a{min-height:56px;display:flex;align-items:center;text-decoration:none;font-weight:600}
+/* 總覽 */
+.days a{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:48px}
+.days time{flex:0 0 4.4em;font-variant-numeric:tabular-nums;color:var(--soft)}.days b{flex:1;min-width:0;font-weight:600}
+.days .small{white-space:nowrap;font-variant-numeric:tabular-nums}.days .today time{color:var(--route);font-weight:700}
+/* 天氣 */
+.stamp{background:var(--fill);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:16px}.stamp.old{background:var(--note)}
+.wx{border-top:1px solid var(--line);padding:16px 0 12px}
+.wx header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fc{display:grid;grid-template-columns:repeat(6,1fr);margin:10px -4px 6px;text-align:center;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.fc li{padding:6px 0;border-radius:10px}.fc .trip{background:var(--note)}
+.fc svg{width:28px;height:28px;display:block;margin:4px auto 2px}.fc b{font-size:16px;display:block}
+.fc small{font-size:13px;color:var(--soft);display:block}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic .s{stroke:var(--route)}.ic .r{stroke:var(--link)}
+.rd{border-top:1px solid var(--line);padding:14px 0}
+.tag{display:inline-block;font-size:14px;font-weight:700;line-height:1.3;border-radius:6px;padding:3px 8px;margin-right:8px;background:var(--fill);color:var(--ink)}
+.tag.bad{background:var(--route);color:var(--on)}
+.big{font-size:22px;font-weight:700;line-height:1.35}
+@media (min-width:900px){
+ #strip{justify-content:center}
+ .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1160px;margin:0 auto;align-items:start}
+ .two .pic{position:sticky;top:66px;padding:18px 0 0 16px}.two .map{border-radius:14px;height:calc(100vh - 210px);min-height:380px}
+ .two.nomap{display:block;max-width:680px}
+ .map.all{height:calc(100vh - 150px)!important}
+}
+@media (prefers-reduced-motion:no-preference){#strip{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<nav id="strip" aria-label="選日期"></nav>
+<main id="main"></main>
+<nav id="tabs" aria-label="主選單">
+<a data-v="day" href="#day-0116"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>每日</a>
+<a data-v="map" href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>全程</a>
+<a data-v="weather" href="#weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/></svg>天氣</a>
+<a data-v="roads" href="#roads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3"/></svg>路況</a>
+</nav>
+<script>
+{
+// 座標：[經度, 緯度]
+const PT={
+chc:[172.6235,-43.5135,'基督城'],apt:[172.5369,-43.4864,'基督城機場'],fairlie:[170.829,-44.099,'Fairlie'],burkes:[170.6508,-44.0896,'Burkes Pass'],
+pukaki:[170.1374,-44.1896,'Pukaki 觀景台'],tek:[170.4771,-44.0047,'Tekapo'],mtjohn:[170.465,-43.986,'Mt John'],cook:[170.0966,-43.734,'Mt Cook 村'],
+hooker:[170.0925,-43.719,'Hooker 步道口'],twizel:[170.0975,-44.258,'Twizel'],omarama:[169.968,-44.488,'Omarama'],lindis:[169.6431,-44.5883,'Lindis Pass'],
+tarras:[169.4123,-44.836,'Tarras'],hawea:[169.2497,-44.6101,'Lake Hāwea'],wan:[169.132,-44.696,'Wānaka'],crown:[168.9697,-44.9333,'Crown Range 山頂'],
+arrow:[168.833,-44.94,'Arrowtown'],qtn:[168.6626,-45.0312,'皇后鎮'],q2:[168.6779,-45.0330,'皇后鎮'],jacks:[168.7478,-45.0787,"Jack's Point"],glen:[168.3855,-44.8501,'Glenorchy'],
+bobs:[168.5117,-45.0694,"Bob's Cove"],frank:[168.7381,-45.0167,'Frankton'],devil:[168.7474,-45.1803,"Devil's Staircase"],tea:[167.7181,-45.414,'Te Anau'],
+mil:[167.9253,-44.6716,'Milford Sound'],gore:[168.944,-46.0988,'Gore'],dud:[170.503,-45.874,'但尼丁'],tunnel:[170.4544,-45.9187,'Tunnel Beach'],
+moeraki:[170.8262,-45.3479,'Moeraki 圓石'],oam:[170.9712,-45.097,'Oamaru'],timaru:[171.254,-44.3957,'Timaru'],omega:[172.546,-43.4702,'還車點']};
+
+// leg：[從, 到, 公里, 分鐘, 導航目的地]；t：[時間, 內容, 重點]
+const DAYS=[
+{d:'01-16',w:'六',title:'桃園出發',place:'飛機上',stay:'飛機上過夜',map:null,wx:[],
+ sum:'傍晚的紐航直飛奧克蘭，隔天再轉國內線到基督城。',tz:'今天的時間是台灣時間',
+ t:[['15:30','到桃園機場第二航廈'],['16:00','紐航櫃台報到、託運行李。請地勤把行李直掛到基督城',1],['16:45','安檢、出境'],['17:30','到登機口'],['18:30','NZ78 起飛，約 11 小時',1]],
+ tips:['肉乾、肉鬆、含肉泡麵、水果、蜂蜜、種子都不能帶進紐西蘭','入境聲明（NZTD）出發前 24 小時內填，免費','護照、國際駕照、台灣駕照正本隨身帶']},
+{d:'01-17',w:'日',title:'抵達基督城',place:'基督城',stay:'The Milano Christchurch',stayNote:'14:00–20:00 入住，有車位',map:'d2',pts:['omega:取車點','chc'],wx:['chc'],
+ sum:'奧克蘭轉機只有 1 小時 50 分，落地後動作要快。下午取車、採買、逛市區。',
+ legs:[['取車點','Wild Earth Yarns',14,18,'Wild Earth Yarns, Christchurch'],['Wild Earth Yarns',"PAK'nSave Riccarton",3,5,"PAK'nSAVE Riccarton, Christchurch"],["PAK'nSave",'飯店',4,8,'The Milano Christchurch']],
+ t:[['10:10','NZ78 降落奧克蘭',1],['10:25','入境查驗，走 eGate'],['10:45','領行李，過生物安檢。食物一律申報'],['11:15','出關後帶著行李直接去國內線，沿地上綠線走約 10 分鐘'],['11:30','國內線託運行李、安檢'],['12:00','NZ539 起飛',1],['13:25','降落基督城'],['13:50','到航廈盡頭的 Door 2，打電話請 Omega 派接駁。不打不會有人來',1],['14:15','辦手續、驗車、取車'],['15:05','Wild Earth Yarns 毛線店，16:00 關門'],['16:00',"PAK'nSave 採買：水、早餐、Mt Cook 的乾糧"],['16:40','飯店入住、休息'],['17:20','走到大教堂廣場、紙教堂'],['18:10','New Regent Street'],['18:40','Riverside Market 晚餐，週日攤位可能提早收'],['21:00','撐到現在再睡，調時差']],
+ warn:['Omega 接駁只到 16:45。班機若晚到，下飛機就先聯絡他們。'],
+ tips:['驗車時把刮痕、油量、里程都拍下來','確認租約寫明零自負額，也問清楚砂石路、玻璃、輪胎有沒有保','油加 91 無鉛']},
+{d:'01-18',w:'一',title:'基督城到 Tekapo',place:'Tekapo',stay:'Cairnsmore Apartment，Tekapo',stayNote:'15:00 後入住，有廚房和車位',map:'d3',pts:['chc','fairlie','tek','pukaki'],wx:['chc','tek'],
+ sum:'穿過坎特伯雷平原到高原湖區，先去 Pukaki 看庫克山，再折回 Tekapo。深夜觀星。',
+ legs:[['基督城','Fairlie',185,153,'Fairlie Bakehouse'],['Fairlie','Tekapo',43,34,'Lake Tekapo'],['Tekapo','Pukaki 觀景台',47,36,'Lake Pukaki Viewpoint'],['Pukaki 觀景台','Tekapo',49,40,'Church of the Good Shepherd, Lake Tekapo']],
+ t:[['07:30','起床、早餐'],['08:45','退房'],['09:00','出發，SH1 往南接 SH79、SH8'],['10:50','Fairlie Bakehouse 早午餐，鮭魚派有名'],['11:30','Fairlie 加滿油，比 Tekapo 便宜'],['12:00','Burkes Pass 老教堂，停 15 分鐘'],['13:00','Lake Pukaki 觀景台，正對庫克山'],['13:45','湖邊的鮭魚店買生魚片'],['14:40','回 Tekapo 入住'],['15:30','善牧教堂，裡面不能拍照'],['16:30','湖畔散步、超市補貨'],['18:00','晚餐'],['19:30','小睡，晚上要觀星'],['22:30','Dark Sky Project 報到（鎮上湖邊）',1],['22:45','中文場觀星',1],['01:00','回公寓睡覺']],
+ warn:['基督城到 Fairlie 要開約 2 小時半，09:00 出發大約 11:30 才到，不是行程寫的 10:50。想照表走，08:00 就要出發。'],
+ tips:['觀星很冷，帽子、手套、厚外套都帶','快滿月了，銀河會比較淡，主要看月亮和亮星']},
+{d:'01-19',w:'二',title:'Tekapo 慢慢過',place:'Tekapo',stay:'Cairnsmore Apartment，Tekapo',stayNote:'第二晚',map:null,wx:['tek'],
+ sum:'昨晚睡得晚，今天不設鬧鐘。中午上 Mt John，傍晚看教堂日落。',
+ legs:[['Tekapo','Mt John 山頂',9,26,'Astro Cafe, Mt John']],
+ t:[['09:30','睡到自然醒，公寓自己煮'],['10:45','開車上 Mt John，山路要收費，備好現金'],['11:00','Astro Café，整片 Tekapo 湖景'],['12:00','山頂環狀步道，約 30 分鐘'],['13:15','回公寓補眠'],['15:30','湖畔散步、逛小鎮'],['18:00','晚餐'],['19:30','善牧教堂等日落'],['21:00','早點睡']],
+ warn:['觀星備案還沒有訂位。昨晚若因為天氣取消，今晚要另外訂。']},
+{d:'01-20',w:'三',title:'Tekapo 到庫克山',place:'Mt Cook',stay:'The Hermitage 本館',stayNote:'15:00 入住，含晚餐和早餐',map:'d5',pts:['tek','cook','hooker'],wx:['cook'],
+ sum:'沿 Pukaki 湖開進庫克山，下午走 Hooker Valley，晚上在飯店吃飯。',
+ legs:[['Tekapo','Mt Cook 村',104,80,'The Hermitage Hotel Mt Cook'],['Mt Cook 村','White Horse Hill 停車場',3,6,'White Horse Hill Campground']],
+ t:[['07:30','起床、早餐'],['09:30','退房（10:00 前）',1],['09:45','出發，SH8 轉 SH80'],['11:00',"Peter's Lookout 停 20 分鐘"],['12:00','到飯店寄放行李'],['12:30','午餐'],['13:00','Hooker Valley 步道，來回約 10 公里、3 小時',1],['16:30','入住、梳洗'],['18:00','觀景台看夕照'],['18:30','Panorama Room 晚餐',1],['21:00','回房休息']],
+ warn:['晚餐時段要先在飯店網站約好。信箱裡沒看到預約紀錄，出發前再確認一次。'],
+ tips:['White Horse Hill 停車要付費：半小時 2.5 紐幣、一天 25 紐幣，只收卡','整條步道開放，新的第二座吊橋 2026 年 7 月啟用','步道沒有遮蔭，水和防曬帶足','村裡沒有加油站'],
+ links:[['DOC 步道頁','https://www.doc.govt.nz/hooker-valley-track']]},
+{d:'01-21',w:'四',title:'冰河船，再到 Wānaka',place:'Wānaka',stay:'瓦納卡公寓',stayNote:'14:00 後入住，有熱水按摩池',map:'d6',pts:['cook','twizel','omarama','lindis','tarras','hawea','wan'],wx:['cook','wan'],
+ sum:'早上在 Tasman 冰河湖坐船看冰山，下午翻 Lindis Pass 到 Wānaka。',
+ legs:[['Mt Cook 村','Twizel',65,52,'Twizel'],['Twizel','Omarama',31,25,'Omarama'],['Omarama','Lindis Pass',33,25,'Lindis Pass Viewpoint'],['Lindis Pass','Tarras',47,35,'Tarras'],['Tarras','Lake Hāwea',37,32,'-44.6101,169.2497'],['Lake Hāwea','Wānaka',16,16,'Wanaka']],
+ t:[['07:30','起床'],['07:45','飯店早餐，已含在房價'],['08:20','退房、行李上車'],['08:45','飯店活動中心報到',1],['09:15','Glacier Explorers 冰河船，到 12:00',1],['12:15','出發'],['12:45',"Peter's Lookout 短停"],['13:30','Twizel 午餐、加滿油',1],['14:20','往 Omarama'],['15:00','Lindis Pass 觀景台'],['15:40','經 Tarras、Lake Hāwea'],['17:00','到 Wānaka 入住'],['18:00','湖畔散步、晚餐'],['20:30','That Wānaka Tree 等日落'],['21:45','回公寓泡熱水池']],
+ warn:['冰河船看天氣和湖況，當天才會確定。停駛時可以改時段或退費。'],
+ tips:['過了 Omarama 到 Wānaka 之間沒有加油站','Lindis Pass 山頂風大，下坡用 B 檔']},
+{d:'01-22',w:'五',title:'Wānaka 休息日',place:'Wānaka',stay:'瓦納卡公寓',stayNote:'第二晚',map:null,wx:['wan'],
+ sum:'刻意留白的一天。咖啡、毛線店、湖邊，晚上在公寓煮飯。',
+ t:[['08:30','自然醒'],['09:00',"Charlie's Deli 早午餐"],['10:30','想走路的話，Albert Town 河邊步道很平'],['12:00','鎮上午餐'],['13:30','Wools of Wanaka 毛線店，17:30 關'],['14:15','Four Square 買晚餐和明天早餐'],['14:45','回公寓午休'],['16:00','湖畔，或再去看那棵樹'],['18:30','公寓煮晚餐'],['20:00','露台、熱水按摩池'],['21:30','收行李']],
+ tips:['明早離開前在 Wānaka 加滿油，比皇后鎮便宜']},
+{d:'01-23',w:'六',title:'翻 Crown Range 到皇后鎮',place:'皇后鎮',stay:'皇后鎮公寓',stayNote:'15:00 後入住',map:'d8',pts:['wan','crown','arrow','qtn'],wx:['wan','qtn'],
+ sum:'走紐西蘭最高的鋪裝公路，下午都留給 Arrowtown。',
+ legs:[['Wānaka','Crown Range 山頂',32,30,'Crown Range Summit'],['山頂','Arrowtown',24,35,'Arrowtown'],['Arrowtown','皇后鎮',19,20,'Queenstown']],
+ t:[['09:00',"Federal Diner 早餐"],['10:00','退房（10:00 前）',1],['10:30','加滿油，走 Crown Range Road'],['11:15','山頂觀景台'],['12:45','Arrowtown，先逛 KnitOne，週六只開到 15:00'],['13:15','午餐'],['14:15','老街、華人聚落遺址、河邊'],['17:00','到皇后鎮入住'],['19:00','市中心徒步街晚餐，走路約 20 分鐘']],
+ tips:['下山髮夾彎多，用 B 檔慢慢下','Crown Range 是地方道路，NZTA 不會列，封路要看皇后鎮市議會（QLDC）']},
+{d:'01-24',w:'日',title:'皇后鎮，各玩各的',place:'皇后鎮',stay:'皇后鎮公寓',stayNote:'第二晚',map:'d9',pts:['q2','jacks'],wx:['qtn'],
+ sum:'Tim 早上打球，阿賢逛市區，17:30 在纜車站碰面。晚上不開車。',
+ legs:[['公寓',"Jack's Point",15,17,"Jack's Point Golf Course, Queenstown"],["Jack's Point",'公寓',15,17,'Queenstown']],
+ split:[['Tim',[['07:50',"開車去 Jack's Point"],['08:10','報到、領球桿和鞋'],['08:40','開球，18 洞',1],['13:15','球場午餐'],['14:15','開車回公寓'],['16:30','搭 1 號公車進城']]],['阿賢',[['10:00','搭 1 號公車進城'],['10:30','Merino Frank 毛線店、咖啡'],['12:00','Fergburger 午餐'],['13:00','Queenstown Gardens、湖畔'],['14:30','鎮上自由逛']]]],
+ tt:'兩人一起',t:[['17:30','Skyline 纜車站會合',1],['17:45',"上 Bob's Peak 看景"],['19:30','Bella Cucina 晚餐',1],['21:00','湖邊夜景'],['22:00','搭 1 號公車回公寓']],
+ warn:['Skyline 纜車票在 Notion 還標著待訂。','Bella Cucina 要在當天之前完成信用卡預授權，不然訂位可能被取消。'],
+ tips:['公車用 Bee Card，先準備好']},
+{d:'01-25',w:'一',title:'Glenorchy，再到 Te Anau',place:'Te Anau',stay:'Pounamu Reserve Retreat，Te Anau',stayNote:'15:00 後入住，有廚房',map:'d10',pts:['qtn','glen','bobs','devil','tea'],wx:['qtn','tea'],
+ sum:'早上沿湖開到 Glenorchy，下午換手南下 Te Anau。今天開車最久，不喝酒。',
+ legs:[['皇后鎮','Glenorchy',48,41,'Glenorchy Wharf'],['Glenorchy',"Bob's Cove",32,25,"Bob's Cove Track"],["Bob's Cove",'Frankton',21,23,'Frankton, Queenstown'],['Frankton',"Devil's Staircase",21,19,"Devil's Staircase Lookout"],["Devil's Staircase",'Te Anau',145,111,'Te Anau']],
+ t:[['08:30','早餐、退房（10:00 前）',1],['09:00','Tim 開，沿湖到 Glenorchy'],['09:45','紅色碼頭、潟湖木棧道'],['11:00',"Mrs Woolly's 早午餐"],['12:35',"Bob's Cove 走到 Picnic Point，來回約 1 小時"],['14:00','Frankton 換手，SH6 南下'],['14:45',"Devil's Staircase 觀景台"],['16:40','到 Te Anau 入住'],['17:00','超市：明天的點心、今晚晚餐'],['19:15','湖畔散步'],['21:30','早點睡']],
+ tips:["Bob's Cove 停車場小，下午比較擠",'時間不夠的話，先省掉 Devil\'s Staircase']},
+{d:'01-26',w:'二',title:'Milford Sound 一日',place:'Te Anau',stay:'Pounamu Reserve Retreat，Te Anau',stayNote:'第二晚',map:'d11',pts:['tea','mil'],wx:['tea','mil'],
+ sum:'今天搭 RealNZ 的巴士，不用自己開。',
+ legs:[['Te Anau','Milford Sound',117,97,'RealNZ Te Anau Visitor Centre','巴士單程，中途會停點']],
+ t:[['08:00','起床、早餐'],['09:00','出發去 RealNZ 遊客中心，走路 10 分鐘'],['09:30','報到截止',1],['09:50','巴士出發，經 Mirror Lakes、Homer Tunnel',1],['中午','峽灣遊船，船上吃餐盒'],['17:00','回到 Te Anau'],['18:30','超市買晚餐'],['21:00','早點睡，明天開長途']],
+ tips:['防水外套、保暖層、防蚊液（沙蠅很多）','船上只收卡','Milford 公路是唯一的路，出門前先看路況頁'],
+ links:[['Milford 公路即時狀態','https://www.nzta.govt.nz/projects/sh94-milford-road']]},
+{d:'01-27',w:'三',title:'Te Anau 到但尼丁',place:'但尼丁',stay:'315 Euro Motel，但尼丁市區',stayNote:'在市區，有停車位',map:'d12',pts:['tea','gore','dud','tunnel'],wx:['tea','dud'],
+ sum:'上午長途開車橫越南部，下午看海蝕拱門和市區。',
+ legs:[['Te Anau','Gore',139,110,'Gore, New Zealand'],['Gore','但尼丁',152,128,'The Octagon, Dunedin'],['市區','Tunnel Beach',8,12,'Tunnel Beach Track, Dunedin']],
+ t:[['08:30','退房、出發',1],['10:00','Gore 喝咖啡、伸展'],['12:30','到但尼丁放行李'],['12:45','八角廣場午餐'],['13:30','Knit World 毛線店，16:30 關'],['14:00','Otago Museum，17:00 關'],['15:25','Tunnel Beach，走下隧道到海灘'],['17:15','火車站、Baldwin Street'],['18:00','Signal Hill 看市區和半島'],['19:00',"Speight's 啤酒餐廳"]],
+ warn:['低潮比行程寫的早。LINZ 潮汐表：Port Chalmers 14:31、但尼丁港 15:18，行程寫 15:41。','到但尼丁大約 12:40 到 13:00，比行程寫的 12:30 晚一點，碰上施工會更晚。','比較順的走法是先去 Tunnel Beach 趕低潮，再進市區吃飯、逛博物館。','住宿 14:00 到 21:00 才能入住，行程寫 12:30 先放行李。要先問能不能提早寄放。'],
+ tips:['隧道裡暗又滑，帶手電筒','停車場 21:00 關門，貴重物品別留車上'],
+ links:[['DOC Tunnel Beach','https://www.doc.govt.nz/parks-and-recreation/places-to-go/otago/places/dunedin-area/things-to-do/tunnel-beach-walk/']]},
+{d:'01-28',w:'四',title:'圓石和小藍企鵝',place:'Oamaru',stay:"鄉村小屋，Oamaru",stayNote:'近維多利亞老街',map:'d13',pts:['dud','moeraki','oam'],wx:['dud','oam'],
+ sum:'短短一段車程。白天逛老街，天黑等企鵝上岸。',
+ legs:[['但尼丁','Moeraki 圓石',76,65,'Moeraki Boulders'],['Moeraki 圓石','Oamaru',38,33,'Oamaru']],
+ t:[['08:30','早餐、退房'],['09:00','出發'],['10:00','Moeraki 圓石，停 40 分鐘'],['11:30','到 Oamaru 午餐'],['13:00','入住、放行李'],['13:30','維多利亞老街，先去 Textile Emporium，15:00 關'],['15:00','Steampunk HQ、Stitchcraft Corner（17:00 關）'],['17:30','晚餐'],['19:00','回住處休息'],['20:45','到企鵝保育中心',1],['21:00','小藍企鵝上岸'],['22:15','回住處']],
+ warn:['企鵝門票在 Notion 還標著待訂。官網說多數晚上會賣完，要提早訂。'],
+ tips:['看企鵝時不能拍照、錄影，手機也要收起來','海邊晚上冷，穿厚一點'],
+ links:[['企鵝保育中心夜間場','https://www.penguins.co.nz/visit/evening-viewing/']]},
+{d:'01-29',w:'五',title:'回基督城還車',place:'基督城機場',stay:'Novotel Christchurch Airport',stayNote:'就在機場旁',map:'d14',pts:['oam','timaru','chc','omega'],wx:['oam','chc'],
+ sum:'一路 SH1 往北，下午兩點前還車。',
+ legs:[['Oamaru','Timaru',85,72,'Timaru'],['Timaru','Wild Earth Yarns',161,136,'Wild Earth Yarns, Christchurch'],['Wild Earth Yarns','還車點',12,16,'Omega Rental Cars Christchurch Airport']],
+ t:[['08:00','早餐'],['08:45','退房、出發'],['10:15','Timaru 休息'],['12:30','Wild Earth Yarns 最後採買，來不及就跳過'],['13:00','機場附近加滿油'],['13:30','還車',1],['14:00','還車期限，超過多算一天',1],['14:30','Novotel 入住'],['晚上','整理行李、早點睡']],
+ warn:['還車期限前的緩衝不多。Google 估純開車 3 小時 17 分，OpenStreetMap 估 3 小時 44 分。慢的話，中途都停要 13:40 才到。想保險就 08:15 出發，或跳過毛線店。'],
+ tips:['還車前繞車拍照、錄影，東西全部拿下車']},
+{d:'01-30',w:'六',title:'回台北',place:'回家',stay:'回家',map:null,wx:['chc'],
+ sum:'一早飛奧克蘭，接紐航直飛台北，傍晚到。',
+ t:[['05:30','出門去機場',1],['08:00','基督城起飛',1],['09:25','到奧克蘭，直接轉國際線'],['10:45','NZ77 起飛',1],['17:00','到桃園（台灣時間）']],
+ warn:['奧克蘭轉機只有 1 小時 20 分，NZ77 一天一班。可以請紐航改早一點的國內線。','出門時間 Notion 有兩個版本：這天寫 05:30，前一天的備註寫 05:45 起床、06:15 出門。這裡先放早的。']}
+];
+
+const PLACES={
+chc:{n:'基督城',on:'1/17、1/29',lo:13,hi:23,wet:6,mm:43,u:'towns-cities/regions/christchurch/locations/christchurch/7-days'},
+tek:{n:'Tekapo',on:'1/18–19',lo:9,hi:22,wet:5,mm:38,note:'官方「即時預報」連結是附近的 Twizel',u:'rural/regions/canterbury-high-country/locations/twizel/7-days'},
+cook:{n:'Mt Cook',on:'1/20',lo:9,hi:20,wet:11,mm:419,u:'towns-cities/regions/canterbury-high-country/locations/mount-cook/7-days'},
+wan:{n:'Wānaka',on:'1/21–22',lo:11,hi:24,mm:55,u:'towns-cities/regions/southern-lakes/locations/wanaka/7-days'},
+qtn:{n:'皇后鎮',on:'1/23–24',lo:11,hi:23,wet:8,mm:79,u:'towns-cities/regions/southern-lakes/locations/queenstown/7-days'},
+tea:{n:'Te Anau',on:'1/25–26',lo:9,hi:21,wet:10,mm:89,note:'平均值用附近的 Manapouri',u:'rural/regions/southland/locations/te-anau/7-days'},
+mil:{n:'Milford Sound',on:'1/26',lo:11,hi:20,wet:15,mm:667,u:'towns-cities/regions/southland/locations/milford-sound/7-days'},
+dud:{n:'但尼丁',on:'1/27',lo:12,hi:19,wet:9,mm:71,u:'towns-cities/regions/dunedin/locations/dunedin/7-days'},
+oam:{n:'Oamaru',on:'1/28',lo:11,hi:20,mm:50,u:'towns-cities/regions/north-otago/locations/oamaru/7-days'}};
+
+// 內建的一份快照；抓到更新的就換掉
+const BASE={
+weather:{checkedAt:'2026-12-25T08:50:00Z',source:'MetService',days:{
+chc:{'2026-12-26':['shower',18,10],'2026-12-27':['sun',23,12],'2026-12-28':['part',28,16],'2026-12-29':['shower',25,15],'2026-12-30':['part',24,15],'2026-12-31':['part',31,15]},
+tek:{'2026-12-26':['part',25,7],'2026-12-27':['sun',32,11],'2026-12-28':['shower',29,13],'2026-12-29':['rain',28,13],'2026-12-30':['part',30,13],'2026-12-31':['rain',27,13]},
+cook:{'2026-12-26':['part',22,11],'2026-12-27':['sun',27,11],'2026-12-28':['rain',24,13],'2026-12-29':['shower',23,13],'2026-12-30':['part',24,13],'2026-12-31':['heavy',22,14]},
+wan:{'2026-12-26':['sun',25,13],'2026-12-27':['sun',30,14],'2026-12-28':['shower',24,14],'2026-12-29':['shower',27,16],'2026-12-30':['part',28,16],'2026-12-31':['heavy',24,16]},
+qtn:{'2026-12-26':['sun',23,11],'2026-12-27':['sun',27,13],'2026-12-28':['shower',22,14],'2026-12-29':['part',25,15],'2026-12-30':['part',26,15],'2026-12-31':['rain',23,15]},
+tea:{'2026-12-26':['part',22,8],'2026-12-27':['sun',27,11],'2026-12-28':['rain',21,13],'2026-12-29':['part',25,14],'2026-12-30':['part',25,14],'2026-12-31':['heavy',21,13]},
+mil:{'2026-12-26':['sun',22,12],'2026-12-27':['sun',21,12],'2026-12-28':['rain',19,15],'2026-12-29':['shower',21,15],'2026-12-30':['rain',20,15],'2026-12-31':['heavy',20,15]},
+dud:{'2026-12-26':['part',16,9],'2026-12-27':['sun',20,12],'2026-12-28':['rain',20,15],'2026-12-29':['shower',22,15],'2026-12-30':['part',23,15],'2026-12-31':['rain',25,15]},
+oam:{'2026-12-26':['part',17,8],'2026-12-27':['sun',20,11],'2026-12-28':['rain',20,13],'2026-12-29':['shower',20,14],'2026-12-30':['part',22,14],'2026-12-31':['shower',25,13]}},
+warnings:[]},
+roads:{checkedAt:'2026-12-25T08:52:00Z',
+milford:{state:'open',text:'預期不會延誤',weather:'Homer Tunnel 一帶：週五雨漸停，週六、週日晴，週一有雨',next:'官方下次更新 12/26 07:30'},
+events:[{hw:'SH1',place:'Henley（但尼丁南邊，Allanton 到 Waihola）',impact:'delay',text:'路面重鋪，單線輪流放行，限速 30。1/11 復工，做到 2/5，每天 6:00–19:00，最多多等 20 分鐘。',days:['01-27']}],
+nearby:[{hw:'SH73',place:'West Melton（基督城西邊）',impact:'closed',text:'12/25 火災封路，重開時間未定。不在路線上。'},{hw:'SH8',place:'Fairlie 鎮中心',impact:'closed',text:'1/1 14:00–15:00 活動封路，有替代道路。你們 1/18 才經過。'}],
+news:[{date:'12/20',title:'SH1 但尼丁市區化學品外洩，南向一度封閉',note:'12/25 已不在 NZTA 清單上',url:'https://www.journeys.nzta.govt.nz/traffic-bulletins/sh1-clear-in-north-canterbury-still-blocked-in-dunedin'},{date:'12/7',title:'強風豪雨讓 Milford 公路坍方、Mt Cook 公路因倒樹封閉',note:'Milford 公路當天早上重開。遇到強風大雨，這兩條最容易關',url:'https://www.odt.co.nz/news/national/slips-close-only-route-in-and-out-of-milford-sound-after-wild-weather-batters-the-south-na0ica9g'}]}
+};
+
+const MAP={"coast": "M4814 3280l5 13l-10 102l-9 20l15 84l20 59l-1 16l-9 -12l-9 -1l-3 6l6 14l11 8l43 13l-20 9l-47 3l-21 8l-19 17l8 8l35 9l15 -20l27 -7l37 2l16 38l13 -54l23 20l2 51l9 -3l18 -30l9 -5l21 6l9 8l2 14l29 -28l3 18l26 30l-4 28l9 21l1 56l-15 53l-9 -13l-17 23l-13 -3l-5 28l-12 -10l-13 10l-15 -48l2 -32l-12 -26l0 -27l-9 -5l-11 5l-5 10l2 11l9 9l-10 27l0 27l7 27l20 38l-63 -3l-26 -26l-17 5l-51 -56l-1 -14l14 -18l-32 10l-58 9l-20 11l-41 4l-63 23l-29 5l-6 -4l3 -11l15 -12l148 -45l-25 -21l-31 1l-12 -5l-20 -27l-19 -9l-57 15l-12 11l-7 25l0 74l-10 17l-90 17l-13 15l-33 12l-15 13l-74 36l-137 102l-44 2l-62 44l-38 10l-24 25l-59 27l-25 32l-27 14l-44 47l-17 11l-14 -6l-19 14l-47 93l-7 87l-30 39l-4 30l-35 19l16 20l4 110l9 65l-4 19l-18 13l-7 12l21 3l7 25l-7 92l-32 77l-48 91l-79 81l-38 83l-18 72l-18 46l23 24l-2 23l-33 44l5 35l-10 18l-35 29l5 25l-8 12l-9 5l-10 -1l-12 -9l10 40l-21 15l-26 0l-14 5l0 10l11 10l16 2l-17 36l-37 26l-14 1l3 26l35 12l10 -12l46 31l1 14l-13 9l-49 15l-19 28l-21 7l-9 26l-27 17l-7 17l39 -13l22 -19l32 -12l29 -44l27 -14l8 -14l10 28l-2 55l-7 13l-43 7l-11 12l-1 13l-148 15l-61 20l-53 39l-53 82l-17 90l-13 19l-31 25l-56 26l-41 52l-99 69l-24 33l-12 90l-20 7l-22 17l-49 -14l-44 14l69 8l-15 34l-48 25l-23 19l-49 -13l-15 7l-47 30l16 21l-20 6l-46 -9l-13 24l-19 -14l-37 -3l-33 28l-34 6l-18 -11l0 -32l-10 -2l-6 7l0 22l-12 17l-26 2l-12 -4l-18 -24l-9 1l0 34l-20 11l-68 -25l-36 -1l-9 -12l-23 -84l-104 22l-24 -1l6 -10l28 -10l-32 -12l-36 -2l19 31l-9 10l10 14l-39 12l-123 -12l14 -22l16 -8l25 1l9 2l7 12l21 4l13 -6l-17 -17l-20 -8l-63 1l-43 -21l-6 18l5 20l30 45l-20 -3l-26 -31l-16 -8l-8 -23l-24 -11l-4 -21l29 -6l8 3l4 14l42 -37l7 -27l-5 -32l-13 -24l-18 0l5 25l-7 24l-14 14l-14 -2l-23 -54l-38 -70l-12 -12l-20 -5l-81 17l1 29l-35 -13l-45 0l-10 20l-8 3l-32 -10l-19 14l-9 -4l-21 -20l-17 -28l-32 -23l28 -16l7 -12l-54 -76l0 -20l-11 -9l-43 -8l-34 -21l-98 -10l-24 89l-9 12l-35 2l-44 21l-59 -14l-27 13l-10 -13l-54 -23l-36 2l-49 -13l-98 2l-48 -8l-40 -29l-24 -37l31 -21l28 -31l24 -34l32 -67l35 -14l50 -37l0 -6l-15 2l-91 47l-14 24l3 23l-26 30l-8 -9l3 -21l-8 -7l-9 31l-23 13l-52 11l3 -33l6 -8l11 7l3 -32l8 -22l33 -28l62 -19l12 -23l-49 20l-35 -10l-2 -6l45 -57l2 -8l-7 -8l-23 15l-9 24l-18 13l-32 52l-68 20l-32 28l-5 -5l-9 -25l-2 -142l5 -24l11 -9l47 -7l49 0l-6 7l6 7l17 -15l22 -6l44 0l76 -21l31 3l35 -31l49 -26l9 -21l-41 13l-52 -6l-66 19l-17 -5l22 -40l50 -20l11 -9l-68 10l-12 -3l-5 -46l8 -17l35 -11l36 -18l21 -4l38 13l20 1l15 -14l-24 1l-20 -15l46 -15l21 -15l6 -25l-94 49l-59 12l-39 22l-32 6l-18 -5l-9 -19l0 -15l27 -57l19 -75l32 -17l35 14l35 23l30 7l-19 -48l-11 -9l-9 23l-54 -34l-9 -12l-2 -11l14 -29l40 -37l6 3l6 17l14 13l29 14l-12 11l-7 17l62 -14l20 21l8 18l-1 10l-7 13l-26 23l7 5l32 -7l23 -42l35 32l18 57l5 -6l19 14l-4 -33l-37 -48l-72 -71l23 -21l72 -21l13 1l20 32l23 14l28 -5l8 -14l-37 -2l-10 -7l-9 -15l1 -19l11 -17l-27 1l-45 17l-59 6l-12 -7l-12 -53l-13 -11l-3 -12l-2 -44l5 -17l16 -11l21 1l17 12l28 39l20 11l11 0l6 -7l-4 -7l-26 -21l-26 -34l-15 -13l-18 -1l29 -46l17 -17l16 4l27 45l1 39l8 9l5 -42l11 -4l43 4l-11 -12l-55 -25l-21 -33l-1 -16l10 -16l17 -7l56 21l49 31l10 -11l-108 -62l3 -14l12 -14l36 -30l42 -10l-14 -21l54 -33l24 -1l10 31l12 17l2 10l-10 38l20 36l-5 19l39 1l-12 -45l-14 -14l-1 -41l-20 -57l-2 -12l9 -35l21 -22l25 -3l23 22l5 13l-18 47l2 15l20 21l2 -23l19 -45l-2 -21l-18 -20l-14 -39l28 -18l33 37l32 12l-12 -6l-27 -34l-18 -17l-4 -10l6 -15l12 -9l37 -11l15 -27l17 -6l26 -27l20 -9l22 5l55 43l31 55l5 -12l0 -30l-5 -12l-54 -48l-4 -63l-10 -27l76 -92l46 -37l18 -23l-3 -33l70 -3l9 -18l0 -15l-8 -12l-18 -7l0 -7l47 -20l26 -31l45 -30l28 -28l23 -31l10 -41l31 -24l-19 -14l28 -11l71 -9l55 -37l25 0l17 -17l12 6l26 34l34 5l41 -13l39 -24l43 -44l59 -47l45 -24l12 -11l7 -27l45 -28l27 -33l79 -49l55 -23l11 -22l17 -14l45 -4l19 -16l28 -9l25 -19l44 5l37 -30l15 -4l11 -8l35 -51l5 -23l14 -18l19 -3l7 -10l6 -35l15 -19l15 -13l95 -48l16 -43l26 -15l12 -30l52 -32l20 0l23 12l47 -76l-23 -4l-34 46l-17 13l14 -44l42 -43l7 -23l53 -4l16 -8l5 -6l-5 -9l22 -25l11 -9l16 7l2 -17l41 -29l64 -24l27 -23l42 -5l23 -26l26 -13l38 -54l25 -19l61 -109l44 -28l16 -32l25 -20l30 -54l13 -8l51 -108l22 -33l7 -55l35 -56l15 -45l19 -148l23 -84l38 -57l19 -85l32 -91l-5 -11l-5 7l-3 -7l-2 -53l11 -8l43 6l68 -6l36 -16l67 -46l24 -28l27 -3l5 -23l20 -18l36 -79l10 -10l1 -21l12 -16l15 -47l19 -17l36 -20l-3 -19l11 -29l8 -67l6 3l27 -11l-18 -40l-6 -110l9 -45l-8 -209l26 -17l36 -70l15 -3l7 -17l21 -3l78 -61l71 -94l31 -33l27 -11l-13 44l10 5l13 -21l12 6l12 -8l5 -5l-4 -14l22 -11l1 -9l-10 -13l-20 15l-19 -2l28 -37l32 -18l141 -8l112 22l-16 7l-154 -13l-11 3l-14 31l-14 58l-11 10l6 21l-3 7l-22 0l9 26l20 13l-9 47l4 16l20 -13l10 28l85 79l10 3l26 -18l13 -3l2 -21l12 -12l13 12l19 -24l10 1l10 15l4 51l-9 19l31 5l8 15l-9 49l4 27l-9 20l-35 34l13 6l12 -6l10 65l17 42l-3 17l-7 -18l-12 -10l-5 36l19 40l13 -13l5 13l16 76l-19 20l5 14l13 9l49 4l28 -10l52 -41l39 -55l45 -46l17 -8l8 -15l12 0l-4 24l37 -20l27 -41l18 4l6 -11l-7 -11l19 -26l10 -5l13 5l11 13l8 37l5 0l7 -12l7 12l10 -6l-10 -24l10 -11l36 -17l6 -11l-1 -10l-14 -10l-28 20l-4 -3l0 -18l18 -22l23 -14l44 -11l20 -30l18 -13l-3 46l17 4l24 -27l5 -21l49 -27l15 -1l14 7l8 27l-12 3l-35 -9l5 13l-15 28l-15 -3l-14 10l14 14l-11 12l-24 8l-22 1l-10 -11l-11 -2l-21 3l-11 10l18 20l-17 16l0 7l12 5l-7 24l-13 17l6 8l8 2l8 -5l20 -46l72 -11l18 11l-14 1l-7 25l-31 -11l3 32l-4 4l-10 -4l-5 23l-22 11l-7 15l24 6l10 10l5 14l-10 45l-9 11l-59 24l7 19l12 7l76 -47l26 -7l0 -7l-28 -5l-5 -9l45 -3l22 11l17 -2l29 -12l-16 -15l42 4l21 -6l16 -18l-81 3l-12 4l-3 11l-7 2l-15 -6l5 -14l-38 18l-19 -1l-6 -31l3 -16l26 -24l0 -19l15 -6l0 -17l24 6l-9 32l4 30l28 -54l22 0l-16 -30l12 -20l1 -15l-6 -11l-12 0l-12 36l-9 -5l-27 -37l24 0l-6 -23l5 -4l11 6l1 -21l12 6l26 28l30 16l14 -5l10 -17l13 12l12 -5l6 -16l-2 -19l11 4l20 27l3 14l0 19l-23 10l4 16l13 12l14 -6l55 -64l10 -4l6 12l-46 90l-3 28l-13 3l-16 17l-7 0l-6 -55l-12 29l-11 -5l5 21l21 28l9 24l-29 14l-14 18l-48 2l-19 6l-11 15l-18 -8l-12 14l-11 -4l-13 3l-23 19l-2 12l17 -1l27 -11l16 5l33 -23l23 3l36 -16l17 18l19 10l19 -12l42 -13l29 -24l-20 49l-26 30l-11 27l-22 7l-28 18l17 -38l-7 -3l-15 16l-9 -3l4 -14l-20 15l-59 117l10 64l-5 16l14 3l8 13l1 19l10 9l8 -2l4 -21l-12 -40l10 9l39 71l12 67l26 78l16 10l18 3l13 -6l-4 25l-63 121l-138 155l-31 59l-5 69l-45 82l-61 51l-22 38l-19 4l-10 23l-21 22l1 25l17 25l-4 8l-6 6l-23 -26l-20 2l-31 24l-38 48l-25 82l-17 37l-31 17l0 8l15 6l-56 124l-8 35l-24 39l-22 12l2 52l-23 30l-4 21l-38 27l-28 6l-30 16l-9 29l-41 35l-96 24l-24 12l-19 25l-55 41l-47 96l3 15zM507 5616l14 11l15 42l-1 43l-8 16l-12 9l-16 2l-13 -20l-5 18l-17 2l-10 -50l0 -12l-10 -19l-12 2l-44 52l-27 13l11 -31l32 -57l27 -1l57 -20l19 0zM5552 907l9 -5l5 -18l-4 -11l-10 14l-4 -12l4 -36l29 32l15 2l0 -6l-17 -18l-7 -30l14 -61l7 17l8 3l6 -24l6 -4l11 6l2 49l5 -9l23 -8l11 -10l-25 0l23 -23l18 -46l3 14l-10 55l6 16l-21 25l-9 48l-21 2l-13 18l-22 9l-8 19l-19 11l-20 -5l5 -14zM1012 7233l8 -14l17 -12l17 -1l7 13l-27 20l-16 6l-6 -12zM1219 6784l-19 11l-9 -3l-5 -14l3 -13l8 -6l20 1l10 7l-8 17zM1847 6732l12 23l-9 20l-22 26l4 -10l-5 -9l-14 -22l22 -6l12 -22zM5978 1106l11 2l3 33l-14 54l-11 8l-38 0l-35 27l-47 0l3 -4l10 -10l25 1l7 -4l37 -44l12 13l16 -7l11 -16l0 -18l-18 4l-12 -18l13 -1l27 -20zM694 5163l17 70l27 67l-34 2l-24 -20l-29 -12l-6 -14l-10 -20l8 -4l3 -14l43 -68l5 13zM1569 7048l41 30l1 7l-5 3l-13 1l-14 -21l-16 -1l-4 7l4 25l-7 5l-25 -10l8 15l-53 0l-44 7l-18 8l-67 64l-13 0l-33 -20l-35 3l-17 -34l-15 14l-17 6l-5 28l-12 -8l-36 28l-21 7l13 14l65 -21l-16 32l-23 24l1 -25l-9 0l-23 28l-13 6l-49 8l-14 -5l-4 -19l4 -26l17 -40l61 -31l-12 -8l8 -33l-4 -37l6 -14l15 -17l28 -15l27 8l13 -14l-8 -50l3 -22l9 -5l21 0l21 -28l6 -25l-13 -44l-29 -46l11 -23l-9 -28l9 -44l10 -15l16 -5l21 -1l31 9l27 -17l47 28l76 100l32 28l4 13l25 12l9 13l-14 13l14 7l0 7l-17 6l-65 -6l5 -14l-40 -2l-14 7l8 19l-3 12l-34 47l18 -3l25 -30l15 -8l27 17l46 17l-14 26l71 -20l10 19l12 8l-10 42l-8 5l-26 -5l0 7zM1221 7187l6 -2l4 9l-11 13l-6 0l-7 -17l4 -6l10 3zM1592 6906l6 -5l5 14l-13 -2l2 -7zM1318 6450l3 -3l2 5l-3 9l-13 -7l11 -4zM443 6101l12 -3l13 14l-31 30l-3 -31l9 -10zM373 6040l12 5l-8 22l-15 -17l5 -11l6 1zM381 6018l7 7l-2 8l-8 -3l3 -12zM408 5984l8 -2l2 5l-17 22l-15 -3l7 -18l15 -4zM546 5747l6 4l-77 30l-34 1l0 -7l16 -3l9 -9l19 -1l26 -13l35 -2zM375 5767l-12 6l-17 -4l3 -13l25 -5l18 -6l10 5l-1 5l-26 12zM626 5744l-29 12l-18 0l-11 -5l4 -4l-5 -8l15 -13l43 5l1 13zM1221 7187l6 -2l4 9l-11 13l-6 0l-7 -17l4 -6l10 3zM1592 6906l6 -5l5 14l-13 -2l2 -7zM1318 6450l3 -3l2 5l-3 9l-13 -7l11 -4zM443 6101l12 -3l13 14l-31 30l-3 -31l9 -10zM373 6040l12 5l-8 22l-15 -17l5 -11l6 1zM381 6018l7 7l-2 8l-8 -3l3 -12zM408 5984l8 -2l2 5l-17 22l-15 -3l7 -18l15 -4zM546 5747l6 4l-77 30l-34 1l0 -7l16 -3l9 -9l19 -1l26 -13l35 -2zM375 5767l-12 6l-17 -4l3 -13l25 -5l18 -6l10 5l-1 5l-26 12zM626 5744l-29 12l-18 0l-11 -5l4 -4l-5 -8l15 -13l43 5l1 13z", "lakes": "M3250 3813l3 20l-7 41l1 45l-6 38l-19 7l-17 37l-19 1l15 -25l2 -13l11 -16l-11 -4l-2 -26l6 -16l7 -22l2 -19l-3 -35l4 -19l6 -15l29 -6l-2 27zM2769 4268l18 5l18 -2l3 13l-10 6l-35 -3l-19 -16l-18 -25l-4 -31l3 -25l4 -19l7 1l24 8l5 8l3 11l-6 40l7 29zM1392 5013l0 6l0 -5l0 -1zM1997 5259l3 11l1 12l-14 40l-21 8l8 -46l-9 -33l-2 -32l-10 -34l11 -28l1 -13l-1 -11l-20 -26l-1 -28l-13 -5l-15 9l-44 17l-18 10l-57 3l-33 -23l-22 -37l-13 -62l-6 -11l-13 -14l-1 -30l2 -44l-5 -29l4 -15l15 0l13 18l4 14l11 19l7 20l5 22l11 74l5 23l10 20l17 15l33 -2l57 -22l70 -33l6 9l-14 25l2 9l38 58l-2 23l-6 28l-8 68l14 23zM2997 4035l11 26l-6 45l5 55l-12 17l-22 -2l-19 4l-15 -11l1 -20l15 -14l-4 -16l5 -23l-6 -33l2 -10l0 -23l-2 -22l2 -20l-2 -20l4 -20l-11 -21l2 -17l38 -10l5 14l5 44l0 40l-3 13l2 12l5 12zM1122 5477l32 -3l28 10l-5 5l-12 3l3 11l1 21l9 8l6 18l-10 9l-10 6l-10 -7l4 -17l-12 -13l-16 2l5 10l5 3l-9 22l-14 8l-16 -31l-27 -11l-14 -10l-21 28l-16 22l-14 8l1 -7l19 -34l8 -36l-26 4l-12 -5l-25 11l-18 4l-13 -1l13 -9l23 -6l15 -11l9 -12l-2 -23l9 -5l4 37l23 4l15 -9l61 13l3 -16l6 -1zM1347 4941l13 -1l32 -7l5 10l-13 -1l-4 9l6 13l4 34l-30 70l-11 33l-5 32l-14 15l-4 43l-9 19l3 15l-10 28l-4 36l-14 27l-10 30l-3 38l-16 7l-15 12l-2 35l-9 7l-12 -7l1 -28l-2 -20l12 -22l-2 -15l-57 5l-25 -9l-24 3l-13 -17l-10 -23l-12 -10l-12 1l-12 6l-3 -6l12 -6l8 -9l13 1l20 16l14 21l15 7l17 4l23 2l42 -6l27 0l6 -18l-3 -32l-19 -64l-32 -29l-14 -8l-21 -37l-16 10l-32 -2l-27 -8l4 -8l20 5l23 1l17 -12l-11 -36l10 2l16 30l33 30l23 4l22 17l30 -7l23 -26l4 -11l-3 -15l-5 -12l-10 -1l-25 -32l-14 -24l-2 -7l10 3l16 21l23 28l15 2l13 -19l10 -41l22 -23l10 -19l-9 -31l-17 -23zM2210 4682l-16 -26l-30 3l-9 13l-3 -13l5 -13l7 -11l15 -1l3 -6l-16 0l-20 4l2 -16l10 -15l17 -9l3 -47l44 -38l7 -35l-7 -23l4 -15l4 1l1 -27l-2 -21l7 -6l10 -39l11 -24l14 0l-9 39l11 24l-5 54l-12 53l-17 49l-38 44l7 28l1 32l15 3l15 -13l13 23l-21 8l0 26l-5 8l-16 -14zM2287 4439l20 5l48 -7l35 -22l27 -28l8 -36l10 -31l16 -19l10 -14l-4 24l-18 57l-3 26l-17 24l-23 16l-1 17l-19 13l-15 14l-4 39l2 24l5 24l-4 31l-24 15l-17 -3l-3 -22l-3 -32l7 -40l0 -56l-23 -7l-10 -12zM2956 4537l8 0l2 -15l10 1l8 11l4 -1l8 -12l-4 -9l0 -12l-2 -7l2 -8l9 -4l-3 -4l2 -7l4 -5l-8 -8l-2 -12l5 -4l1 -44l-7 -13l-2 -13l2 -13l0 -10l-3 -5l6 6l6 -7l8 4l-1 12l7 9l3 1l3 4l3 15l5 4l6 0l5 9l-3 11l-8 8l-4 11l-8 5l-3 9l1 16l-9 17l2 2l1 6l-11 6l0 20l5 7l1 8l-3 5l2 6l-14 4l13 6l6 7l0 10l-8 6l-6 -3l-3 -5l4 -3l2 -6l-6 -2l-2 3l-5 2l-8 -6l-4 -4l0 -6l4 -5l-1 -5l-4 5l-2 6l-5 2l-9 -2l0 -4zM3884 3233l9 2l13 18l8 18l12 6l4 7l6 2l3 3l2 5l-7 4l2 6l4 5l2 -3l5 0l2 3l-2 3l18 26l17 5l-1 3l-4 3l-6 -2l-6 2l-8 -7l-8 2l-7 -3l-6 -9l-2 -10l-4 -9l-11 -8l-13 -4l-10 -10l-7 -12l-1 -8l3 -6l0 -8l-5 -6l-2 -18zM814 5840l5 -7l4 17l6 8l8 5l10 30l6 9l10 10l7 0l16 -7l39 14l10 11l4 18l-1 13l5 14l0 12l5 0l-1 -10l20 11l14 0l11 12l-1 13l-5 0l-9 -12l-2 8l-2 6l-10 -8l-11 -2l-8 8l-3 18l-7 19l-18 25l-3 -33l11 -7l2 -15l-4 -12l2 -39l-5 -23l-7 -14l-17 -10l-16 -4l-14 4l-21 -9l-8 -10l-7 -28l-5 -12l-8 -13l-2 -10zM785 5941l4 2l7 17l-2 23l2 26l7 25l-12 27l-1 19l7 6l14 4l8 11l-2 28l-5 16l-12 10l-12 4l-7 21l-4 0l-1 -18l16 -25l4 -13l-3 -15l-17 -43l5 -12l9 -6l2 -15l-10 -38l5 -27l-2 -27zM961 5840l4 -4l6 2l-2 18l17 22l9 9l14 -1l3 -7l9 -6l7 -10l1 -9l5 -6l1 7l3 3l19 -16l4 -10l6 -6l7 -4l2 -6l7 2l-8 20l-12 15l-15 13l-14 9l-11 15l-15 10l-13 0l-17 -10l-7 -10l-6 -3l-4 -37zM4705 1796l5 0l6 3l40 76l5 12l4 5l0 7l-5 12l-9 1l-6 -1l-5 -4l4 -16l-2 -11l-6 -9l-31 -75zM4869 1800l5 0l-1 7l2 5l3 0l6 -6l2 6l-2 8l-1 18l-11 23l-3 2l-4 7l-3 -1l12 -31l0 -8l-3 -8l-7 -4l-2 -6l1 -6l6 -6zM2276 5069l13 -16l-1 -42l24 -38l14 -10l25 -45l8 -3l-6 26l-33 44l-21 39l-3 30l7 17l44 22l22 29l-2 35l-6 23l-4 -3l4 -32l-6 -32l-31 -24l-34 -20l-14 0z", "routes": {"d2": "M4669 3470l2 0l2 -1l3 0l1 2l1 4l8 -3l-6 2l-3 2l-5 17l28 25l1 1l7 1l0 2l1 3l0 5l0 6l2 6l0 0l2 -1l0 1l1 0l-2 2l-1 -3l-1 -3l-1 -1l0 -9l-3 0l-1 1l1 -1l3 0l0 -1l7 0l1 -3l-2 -2l4 -2l-2 -3l7 -4", "d3": "M4724 3513l-12 16l3 19l-20 -1l-23 18l-73 1l-255 133l-51 66l-122 73l-75 70l-134 102l-96 35l-35 22l-35 29l-6 29l-11 12l-6 -10l-28 -1l-19 -14l-22 9l-40 -10l-34 18l-18 -9l-18 2l-20 -13l-22 -29l-15 9l-21 -33l-22 -8l-9 17l-13 3l-1 17l-27 14l-57 -63l-23 -7l-20 9l-26 52l-61 6l-43 -30l-4 -53l-17 -8l-42 -8l-8 8l-4 19l-37 61l0 49l-22 47l-39 23l-36 -36l-16 15l-23 -7l-15 14", "d5": "M3193 4005l-42 -8l-7 7l-5 20l-13 14l-24 48l4 14l-4 33l-12 36l-10 12l-36 22l-13 -3l-26 -32l-16 15l-13 -8l-11 1l0 7l-10 8l-16 -5l-8 -20l0 -17l13 -24l4 -21l1 -64l-4 -17l2 -15l-3 -44l3 -17l-4 -21l-9 -8l9 -12l-6 -10l2 -23l-13 -11l6 -7l-1 -34l10 -39l0 -15l-9 -27l-6 -4l-3 2l-1 -4l-1 -2l6 4l0 -5l-8 -12", "d6": "M2922 3734l10 6l9 27l-15 95l12 11l5 31l-9 14l13 29l3 136l-5 40l-14 27l3 29l8 9l-6 63l-14 7l1 18l-68 86l-20 95l9 14l-14 17l-100 27l-21 -2l-30 -15l-30 31l-17 33l-20 3l-14 23l-16 -11l-64 35l-37 64l20 43l2 85l-6 8l-20 -10l-16 5l-17 29l-10 0l-4 -4l-5 11l-34 -19l-5 -75l-22 -15l-23 -5l13 -44l-8 -24l2 -22l-10 0l-20 -29l-43 74l-13 13l-28 -1", "d8": "M2234 4696l-3 3l6 7l0 23l-5 15l-21 16l-19 37l-10 34l-12 18l-17 15l-21 32l-12 20l-2 17l-9 21l0 15l-10 12l-3 11l-9 4l-14 -4l-6 -13l-9 -5l-9 4l-6 -5l-7 9l-4 -5l2 -14l-13 -23l-11 16l0 25l-10 14l-34 7l-16 13l-23 7l-17 11", "d9": "M1910 5033l2 0l4 -4l6 -3l5 -4l6 -2l6 -3l9 -1l2 6l0 8l4 3l3 6l5 -1l1 1l2 20l3 10l1 3l-1 4l-3 -1l-2 0l-1 -1l-2 1l1 0l-1 2l-1 1l1 1", "d10": "M1910 5033l-12 -3l-34 26l-21 -1l-82 24l-21 -55l3 -17l-9 -17l4 -37l-13 -45l-11 -14l0 -33l-13 -11l13 11l0 33l11 14l13 45l-4 37l25 87l9 4l23 -12l52 -14l21 1l34 -26l10 5l30 -18l15 0l-3 13l13 8l6 33l0 68l-9 41l-6 47l18 60l-16 41l-52 68l4 24l20 9l-7 31l-21 35l-29 23l-48 -9l-6 26l-29 21l-2 15l-17 18l-15 35l-26 -12l-121 44l-9 15l-28 -13l-77 -91l-52 -7l-36 -21l-55 6l-43 -23l-30 -1l-7 -18l9 -38l-9 -26l-45 -25", "d11": "M1225 5414l29 -16l0 -37l23 -59l23 -103l5 -6l21 6l17 -15l14 -40l31 -9l33 -71l13 -13l4 -104l23 -38l14 -3l16 -17l18 -56l-4 -23l-26 8l-24 -6l-13 -10l-16 -36l-27 -6l-14 -25l21 -31l-5 -25l-28 -7", "d12": "M1225 5414l45 25l9 26l-9 38l8 19l29 0l43 23l55 -6l36 21l52 6l77 93l140 58l26 0l6 21l20 14l4 28l54 45l125 57l23 42l20 7l12 60l61 39l38 57l1 12l27 -17l12 -1l27 17l52 0l40 20l65 -6l12 8l6 26l66 57l77 -7l81 42l84 8l40 -19l0 -27l33 -31l66 -36l30 -5l61 -78l40 -25l28 -35l66 -54l92 -46l18 11l51 1l32 -10l6 -18l-6 18l-29 27", "d13": "M3212 5874l9 -18l-5 -5l5 -11l-8 -6l9 -9l-2 -24l26 -14l13 -40l1 -75l19 -38l31 -17l8 -16l27 -21l10 -35l-1 -53l15 -12l31 0l30 -20l7 -36l15 -25l-8 -15l-2 -36l-7 -52l-15 -45l-10 -12l1 -13l24 -28l35 -64l46 -30l30 -7", "d14": "M3546 5097l90 -161l-15 -102l42 -141l9 -96l75 -201l-12 -53l29 -91l1 -69l33 -89l67 -49l97 -35l209 -171l122 -74l51 -66l254 -133l75 -2l40 -22l-42 -49l-2 -23"}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\/[\w.-]+\//.test(u||'')?esc(u):'';
+const ext=(u,t)=>safe(u)?`<a href="${safe(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:'';
+const hm=m=>m<60?`${m} 分鐘`:`${m/60|0} 小時${m%60?` ${m%60} 分`:''}`;
+const md=d=>`${+d.slice(0,2)}/${+d.slice(3)}`;
+const id=d=>'day-'+d.d.replace('-','');
+const tot=d=>(d.legs||[]).filter(l=>!l[5]).reduce((a,l)=>[a[0]+l[2],a[1]+l[3]],[0,0]);
+
+// ---- 時間：降落奧克蘭前用台灣時間，之後用紐西蘭夏令時間 ----
+const LAND=Date.parse('2027-01-16T19:00:00Z');
+// 只給測試用：網址加 ?now=2027-01-17T09:00+13:00（要帶時區）就把那個時間當成現在
+const TEST=(new URLSearchParams(location.search).get('now')||'').replace(' ','+'); // 網址裡的 + 會被讀成空白
+if(/T.*(Z|[+-]\d\d:\d\d)$/.test(TEST))globalThis.__now=Date.parse(TEST)||0;
+const NOW=()=>globalThis.__now||Date.now();
+const local=(t=NOW())=>new Date(t+(t<LAND?8:13)*36e5).toISOString();
+const today=()=>{const s=local();return s.startsWith('2027-')?DAYS.findIndex(d=>s.startsWith('2027-'+d.d)):-1};
+const nz=t=>{const s=new Date(Date.parse(t)+13*36e5).toISOString();return `${+s.slice(5,7)}/${+s.slice(8,10)} ${s.slice(11,16)}`};
+const ago=t=>{const m=Math.max(0,Math.round((NOW()-Date.parse(t))/6e4));return m<60?`${m} 分鐘前`:m<2880?`${Math.round(m/60)} 小時前`:`${Math.round(m/1440)} 天前`};
+const old=t=>NOW()-Date.parse(t)>864e5;
+
+function sunset(d,lon,lat){ // NOAA 近似式，紐西蘭夏令時間
+ const n=(Date.UTC(2027,+d.slice(0,2)-1,+d.slice(3))-Date.UTC(2027,0,1))/864e5+.75,g=2*Math.PI/365*n,R=Math.PI/180;
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.cos(90.833*R)/(Math.cos(lat*R)*Math.cos(de))-Math.tan(lat*R)*Math.tan(de))/R;
+ const m=Math.round(720-4*(lon-ha)-eq+780);return `${m/60|0}:${String(m%60).padStart(2,'0')}`}
+
+// ---- 地圖 ----
+const X=lon=>(lon-166)*713.25,Y=lat=>(-40-lat)*1000;
+const wid=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?14.5:8),0);
+function verts(p){let x=0,y=0,c='L',o=[];for(const m of p.matchAll(/([MLml])?\s*(-?[\d.]+)[ ,]?(-?[\d.]+)/g)){if(m[1])c=m[1];if(c>='a'){x+=+m[2];y+=+m[3]}else{x=+m[2];y=+m[3]}o.push([x,y])}return o}
+function draw(el){
+ const W=el.clientWidth||390,H=el.clientHeight||(el.classList.contains('all')?500:250),all=el.classList.contains('all');
+ const d=all?null:DAYS[+el.dataset.day];
+ let pts,paths,b;
+ if(all){pts=[['1/17','chc',1],['1/18','tek',2],['1/20','cook',4],['1/21','wan',5],['1/23','qtn',7],['1/25','tea',9],['1/26','mil',10],['1/27','dud',11],['1/28','oam',12]].map(([t,k,i])=>({x:X(PT[k][0]),y:Y(PT[k][1]),t:PT[k][2],i}));paths=Object.values(MAP.routes);b=[250,2900,5050,6700]}
+ else{pts=d.pts.map(p=>{const[k,t]=p.split(':');return{x:X(PT[k][0]),y:Y(PT[k][1]),t:t||PT[k][2]}});paths=MAP.routes[d.map]?[MAP.routes[d.map]]:[];
+  b=[1e9,1e9,-1e9,-1e9];for(const[x,y]of[...paths.flatMap(verts),...pts.map(p=>[p.x,p.y])])b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}
+ const px=all?6:58,py=all?10:34,bw=Math.max(b[2]-b[0],60),bh=Math.max(b[3]-b[1],60);
+ const k=Math.min((W-2*px)/bw,(H-2*py)/bh),tx=W/2-(b[0]+b[2])/2*k,ty=H/2-(b[1]+b[3])/2*k;
+ const P=pts.map(p=>({...p,x:p.x*k+tx,y:p.y*k+ty})),used=P.map(p=>[p.x-8,p.y-8,p.x+8,p.y+8]);
+ const hit=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
+ // 比例尺
+ const km=[1,2,5,10,20,50,100].find(v=>v/.1112*k>=46)||100,sl=km/.1112*k;used.push([0,H-34,sl+30,H]);
+ const near=W/k*.1112<40; // 小範圍時底圖的湖岸太粗，不畫
+ const line=[];for(const r of paths){const v=verts(r).map(([x,y])=>[x*k+tx,y*k+ty]);v.forEach((a,i)=>{const c=v[i+1]||a,n=Math.max(1,Math.hypot(c[0]-a[0],c[1]-a[1])/6|0);for(let j=0;j<n;j++){const x=a[0]+(c[0]-a[0])*j/n,y=a[1]+(c[1]-a[1])*j/n;line.push([x-3,y-3,x+3,y+3])}})}
+ let lab='';
+ for(const p of P){const w=wid(p.t),h=17;let best,bs=1e9;
+  for(const[dx,dy]of[[12,5],[-w/2,-13],[-12-w,5],[-w/2,25],[9,-9],[9,20],[-9-w,-9],[-9-w,20],[12,-22],[12,34],[-12-w,-22],[-12-w,34]]){const q=[p.x+dx,p.y+dy-13,p.x+dx+w,p.y+dy+4];
+   const s=used.reduce((a,u)=>a+hit(q,u),0)*4+line.reduce((a,u)=>a+hit(q,u),0)+(Math.abs(dy-5)>18&&Math.abs(dx)==12?40:0)+P.reduce((a,o)=>o==p?a:a+(Math.hypot(Math.max(q[0]-o.x,0,o.x-q[2]),Math.max(q[1]-o.y,0,o.y-q[3]))<Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3]))+7?200:0),0)+((Math.max(0,4-q[0])+Math.max(0,q[2]-W+4))*h+(Math.max(0,3-q[1])+Math.max(0,q[3]-H+3))*w)*3;if(s<bs-.5){bs=s;best=q}}
+  used.push(best);const body=`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"/><text class="lb" x="${best[0].toFixed(1)}" y="${(best[1]+13).toFixed(1)}">${esc(p.t)}</text>`;
+  lab+=all?`<a href="#${id(DAYS[p.i])}" aria-label="${esc(p.t)}，${md(DAYS[p.i].d)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="20" fill="transparent"/>${body}</a>`:body}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="${all?'group':'img'}" aria-label="${esc(all?'南島全程路線，點地名看那一天':'路線：'+P.map(p=>p.t).join('、'))}"><g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(5)})"><path class="land" d="${MAP.coast}"/>${near?"":`<path class="lake" d="${MAP.lakes}"/>`}${paths.map(r=>`<path class="rt" d="${r}"/>`).join('')}</g>${lab}<path class="sc" d="M12 ${H-16}v6h${sl.toFixed(1)}v-6"/><text class="lb" x="16" y="${H-17}">${km} 公里</text></svg>`}
+
+// ---- 天氣與路況資料 ----
+let live={weather:BASE.weather,roads:BASE.roads},conn={weather:'wait',roads:'wait'};
+const newer=(k,v)=>{if(v&&typeof v.checkedAt=='string'&&Date.parse(v.checkedAt)>Date.parse(live[k].checkedAt)&&(k=='weather'?v.days:v.milford)){live[k]=v;return 1}};
+for(const k of['weather','roads'])try{newer(k,JSON.parse(localStorage.getItem('nz-'+k)))}catch{}
+const COND={sun:'晴',part:'多雲時晴',cloud:'陰',shower:'陣雨',rain:'下雨',heavy:'大雨',wind:'強風',snow:'下雪',fog:'有霧'};
+const CL='<path d="M9 23h13a5 5 0 0 0 .6-10A8 8 0 0 0 7.5 14.6 4.3 4.3 0 0 0 9 23z"/>',CU='<path d="M9 18h13a5 5 0 0 0 .6-10A8 8 0 0 0 7.5 9.6 4.3 4.3 0 0 0 9 18z"/>';
+// WMO 天氣代碼 → 上面的代碼
+const wmo=c=>c<2?'sun':c==2?'part':c==3?'cloud':c<50?'fog':c<55?'shower':c==65||c==82||c>=95?'heavy':c>=71&&c<=77||c==85||c==86?'snow':c==80||c==81?'shower':'rain';
+const ICON={sun:'<g class="s"><circle cx="16" cy="16" r="6"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M9 23l-2 2"/></g>',
+part:'<g class="s"><path d="M8 11a5 5 0 0 1 8-4M11 1.500v1.500M3 10h1.500M5 4l1.200 1.200"/></g>'+CL,cloud:CL,shower:CU+'<path class="r" d="M12 22l-1 4M20 22l-1 4"/>',
+rain:CU+'<path class="r" d="M10 22l-1.500 6M16 22l-1.500 6M22 22l-1.500 6"/>',heavy:CU+'<path class="r" stroke-width="3" d="M9 22l-2 7M14 22l-2 7M19 22l-2 7M24 22l-2 7"/>',
+wind:'<path d="M3 12h16a4 4 0 1 0-4-4M3 17h22a4 4 0 1 1-4 4M3 22h11"/>',snow:CU+'<path class="r" d="M10 24h.01M16 24h.01M22 24h.01M13 28h.01M19 28h.01" stroke-width="3"/>',fog:CU+'<path d="M6 23h20M9 27h14"/>'};
+const icon=c=>`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ICON[c]||ICON.cloud}</svg>`;
+const fc=(p,d)=>{const v=live.weather.days?.[p]?.['2027-'+d];return Array.isArray(v)?v:null};
+const norm=p=>{const q=PLACES[p];return `一月平均 ${q.lo}–${q.hi}°${q.wet?`，一個月約 ${q.wet} 天下雨`:`，一個月雨量約 ${q.mm} 毫米`}`};
+// 資料超過一天就改請人看官方即時頁。抓得到 roads.json 不代表它是新的（排程可能停了），所以只看查的時間，不看 conn
+const stale=k=>old(live[k].checkedAt);
+const FROM=()=>live.weather.source=='Open-Meteo'?ext('https://open-meteo.com/','Weather data by Open-Meteo.com'):esc(live.weather.source);
+function stamp(k,src){const t=live[k].checkedAt,off=conn[k]=='none'?'剛才連不上，這是上次的資料。':'';
+ if(stale(k))return `<p class="stamp old">這一頁存的是 ${nz(t).split(' ')[0]} 的${k=='weather'?'天氣':'路況'}，已經舊了。出門前請點${k=='weather'?'各地的「即時預報」':'下面的官方頁'}，那邊是即時的，不用登入。${off}</p>`;
+ return `<p class="stamp${off?' old':''}">${off}${esc(src)}，${ago(t)}查的（紐西蘭 ${nz(t)}）。這不是即時資料。</p>`}
+const evs=d=>(live.roads.events||[]).filter(e=>(e.days||[]).includes(d));
+const TAG={closed:['封閉','bad'],delay:['延誤','bad'],caution:['注意',''],open:['開放',''],unknown:['狀態不明','']};
+const hw=s=>esc(String(s??'').replace(/^SH(\d+[A-Z]?)$/,'$1 號公路（SH$1）'));
+const tag=i=>{const t=TAG[i]||TAG.caution;return `<span class="tag ${t[1]}">${t[0]}</span>`};
+
+// ---- 畫面 ----
+const row=x=>`<li class="${x[2]?'k':''}" data-t="${esc(x[0])}"><time>${esc(x[0])}</time><span>${esc(x[1])}</span></li>`;
+const nav=(q,o,w)=>`https://www.google.com/maps/dir/?api=1${o?`&origin=${encodeURIComponent(o)}`:''}&destination=${encodeURIComponent(q)}${w?`&waypoints=${encodeURIComponent(w)}`:''}&travelmode=driving`;
+const ORIGIN={'01-17':'Omega Rental Cars Christchurch Airport','01-18':'The Milano Christchurch','01-20':'Lake Tekapo','01-21':'The Hermitage Hotel Mt Cook','01-23':'Wanaka','01-25':'Queenstown','01-27':'Te Anau','01-28':'The Octagon, Dunedin','01-29':'Oamaru'};
+function dayView(i){
+ const d=DAYS[i],[km,min]=tot(d),p=PT[d.wx[0]],legs=d.legs||[],bus=legs.find(l=>l[5]);
+ const wx=d.wx.map(k=>{const f=fc(k,d.d);return `<span>${esc(PLACES[k].n)}：${f?`${COND[f[0]]||''} ${+f[2]}–${+f[1]}°`:norm(k)}</span>`}).join('');
+ const has=d.wx.some(k=>fc(k,d.d));
+ const facts=[i<14&&['住宿',`<span>${esc(d.stay)}</span>${d.stayNote?`<span class="small">${esc(d.stayNote)}</span>`:''}`],
+  min&&['車程',`${km} 公里，純開車約 ${hm(min)}`],bus&&['車程',`巴士單程 ${bus[2]} 公里，不用自己開`],
+  d.wx.length&&['天氣',wx+(has?`<span class="small">${ago(live.weather.checkedAt)}查的預報，不是即時。${FROM()}</span>`:`<span class="small">${stale('weather')?d.wx.map(k=>ext('https://www.metservice.com/'+PLACES[k].u,PLACES[k].n+'即時預報')).join('、'):'還沒有這天的預報，出發前兩週左右才有'}</span>`)],
+  p&&i<14&&['日落',sunset(d.d,PT[d.wx.at(-1)][0],PT[d.wx.at(-1)][1])],
+  d.wx.includes('mil')&&['公路',stale('roads')?`Milford 公路<span class="small">${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','看官方即時狀態')}</span>`:`Milford 公路 ${tag(live.roads.milford.state)}${esc(live.roads.milford.text)}<span class="small">${ago(live.roads.checkedAt)}查的。<a href="#roads">看路況</a>，${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','官方即時狀態')}</span>`]].filter(Boolean);
+ const warn=[...(d.warn||[]).map(esc),...evs(d.d).map(e=>`${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b>：${esc(e.text)}<span class="small"> ${ago(live.roads.checkedAt)}查的</span>`)];
+ let whole='';if(legs.length>1&&ORIGIN[d.d]){const q=legs.filter(l=>!['Omarama','Tarras','Frankton'].includes(l[1])).map(l=>l[4]); // 手機版 Google 地圖最多三個中途點
+ whole=`<a class="btn" href="${esc(nav(q.at(-1),ORIGIN[d.d],q.slice(0,-1).join('|')))}" target="_blank" rel="noopener">在 Google 地圖打開整天路線</a>`}
+ const tl=(d.split||[]).map(([n,l])=>`<h3 class="who">${n}</h3><ol class="tl">${l.map(row).join('')}</ol>`).join('')+(d.tt?`<h3 class="who">${d.tt}</h3>`:'')+`<ol class="tl">${d.t.map(row).join('')}</ol>`;
+ const a=DAYS[i-1],z=DAYS[i+1];
+ return `<div class="two${d.map?'':' nomap'}">${d.map?`<div class="pic"><div class="map" data-day="${i}"></div><p class="credit wrap">路線 © OpenStreetMap 貢獻者，地形 Natural Earth</p></div>`:''}
+ <div class="wrap"><header class="head"><p class="date">1/${+d.d.slice(3)} 週${d.w}，第 ${i+1} 天</p><h1 tabindex="-1">${esc(d.title)}</h1><p class="sum">${esc(d.sum)}</p></header>
+ ${warn.length?`<section class="note"><h3>要留意</h3><ul class="dots">${warn.map(w=>`<li>${w}</li>`).join('')}</ul></section>`:''}
+ <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+ <h2>當天時間</h2>${d.tz?`<p class="small">${d.tz}</p>`:''}${tl}
+ ${legs.length?`<h2>路段</h2><ul class="legs">${legs.map(l=>`<li><a href="${esc(nav(l[4]))}" target="_blank" rel="noopener"><span><b>${esc(l[0])} → ${esc(l[1])}</b><span class="small">${l[2]} 公里，${hm(l[3])}${l[5]?`，${esc(l[5])}`:''}</span></span><i>導航</i></a></li>`).join('')}</ul>${whole}`:''}
+ ${d.tips?`<h2>提醒</h2><ul class="dots">${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ ${d.links?`<p class="links">${d.links.map(l=>ext(l[1],l[0])).join('')}</p>`:''}
+ <nav class="pn" aria-label="前後一天">${a?`<a href="#${id(a)}">← ${md(a.d)} ${esc(a.place)}</a>`:'<span></span>'}${z?`<a href="#${id(z)}">${md(z.d)} ${esc(z.place)} →</a>`:''}</nav></div></div>`}
+function mapView(){
+ const t=today(),left=Math.ceil((Date.parse('2027-01-16T00:00:00+08:00')-NOW())/864e5),all=DAYS.reduce((a,d)=>a+tot(d)[0],0);
+ return `<div class="two"><div class="pic"><div class="map all"></div><p class="credit wrap">點地名看那一天。路線 © OpenStreetMap 貢獻者，地形 Natural Earth</p></div>
+ <div class="wrap"><header class="head"><p class="date">2027 年 1/16 到 1/30${left>0?`，還有 ${left} 天出發`:t>=0?`，今天是第 ${t+1} 天`:''}</p><h1 tabindex="-1">紐西蘭南島自駕</h1><p class="sum">15 天，自己開約 ${Math.round(all/10)*10} 公里，從基督城繞一圈回來。</p></header>
+ <h2>每天去哪裡</h2><ul class="days">${DAYS.map((d,i)=>{const s=tot(d);return `<li class="${i==t?'today':''}"><a href="#${id(d)}"><time>${md(d.d)} ${d.w}</time><b>${esc(d.title)}</b><span class="small">${s[0]>30?`開 ${hm(s[1])}`:''}</span></a></li>`}).join('')}</ul>
+ <h2>沒訊號的時候</h2><p>行程和地圖都存在 App 裡。加到主畫面後，有網路時先打開一次，之後沒網路也能看；天氣和路況會停在上次抓到的。導航要另外在 Google 地圖下載離線地圖。</p>
+ <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、證件、付款資料和電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
+function wxView(){
+ const w=live.weather,s=local().slice(0,10);
+ return `<div class="wrap"><header class="head"><h1 tabindex="-1">沿途天氣</h1></header>${stamp('weather',w.source+' 預報')}
+ <p style="margin-top:14px">這裡不含官方天氣警報，出門前另外看一下。</p>
+ <p class="links">${ext('https://www.metservice.com/warnings/home','MetService 官方天氣警報')}</p>
+ <p class="small">${FROM()}${w.source=='Open-Meteo'?`（${ext('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}，天氣代碼已換成中文、溫度取整數）`:''}</p>
+ ${Object.entries(PLACES).map(([k,p])=>{const f=Object.entries(w.days?.[k]||{}).filter(([d])=>d>=s).sort().slice(0,6);const on=DAYS.filter(d=>d.wx.includes(k)).map(d=>'2027-'+d.d);
+ return `<section class="wx"><header><h3>${esc(p.n)}</h3><span class="small">你們 ${esc(p.on)} 在這裡</span></header>${f.length?`<ul class="fc">${f.map(([d,v])=>`<li class="${on.includes(d)?'trip':''}"><small>${+d.slice(5,7)}/${+d.slice(8)}</small>${icon(v[0])}<b>${+v[1]}°</b>${+v[2]}°<small>${esc((COND[v[0]]||'').replace('多雲時晴','多雲'))}</small></li>`).join('')}</ul>`:''}
+ <p class="small">${norm(k)}${p.note?`。${esc(p.note)}`:''}</p><p class="links">${ext('https://www.metservice.com/'+p.u,p.n+' 即時預報')}</p></section>`}).join('')}
+ <p class="small">一月平均是 1991 到 2020 年的統計（NIWA），不是預報。每天的圖示是當天最差的天氣，清晨起霧也會標成有霧。預報最多 16 天，越遠越不準；這裡列最近 6 天，你們在的日期會標成粉紅色，更遠的在「每日」那頁看。</p></div>`}
+function rdView(){
+ const r=live.roads,m=r.milford,L=(a,f)=>a&&a.length?a.map(f).join(''):'<p>查的時候沒有。</p>';
+ const ev=e=>`<li class="rd">${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b><p>${esc(e.text)}</p>${e.days?.length?`<p class="small">會碰到：${e.days.map(d=>{const x=DAYS.find(y=>y.d==d);return x?`<a href="#${id(x)}">${md(d)} ${esc(x.title)}</a>`:''}).join('、')}</p>`:''}</li>`;
+ const S=stale('roads'),off=`<h2>${S?'即時路況':'出發前看官方的'}</h2><ul class="legs">${[['NZTA 坎特伯雷路況','https://www.journeys.nzta.govt.nz/highway-conditions/canterbury','基督城、Tekapo、Mt Cook、Oamaru 以北'],['NZTA Otago 路況','https://www.journeys.nzta.govt.nz/highway-conditions/otago','Wānaka、皇后鎮、但尼丁'],['NZTA Southland 路況','https://www.journeys.nzta.govt.nz/highway-conditions/southland','Te Anau、Milford'],['NZTA 路況快報','https://www.journeys.nzta.govt.nz/traffic-bulletins','封路和事故的新聞'],['皇后鎮市議會 Facebook','https://www.facebook.com/QLDCinfo/','Crown Range、Glenorchy 公路，NZTA 不會列']].map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener"><span><b>${l[0]}</b><span class="small">${l[2]}</span></span><i>打開</i></a></li>`).join('')}</ul>`;
+ return `<div class="wrap"><header class="head"><h1 tabindex="-1">路況</h1></header>${stamp('roads','NZTA 紐西蘭公路局')}${S?off:''}
+ <h2>Milford 公路（SH94）</h2>${S?'':`<p class="big">${tag(m.state)}${esc(m.text)}</p>${m.weather?`<p>${esc(m.weather)}</p>`:''}${m.next?`<p class="small">${esc(m.next)}</p>`:''}`}<p class="links">${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','Milford 公路官方狀態')}</p>
+ <h2>你們路線上</h2><ul>${L(r.events,ev)}</ul>
+ <p class="small">事件說明是 NZTA 的英文原文。Crown Range 和 Glenorchy 公路是地方道路，NZTA 不會列，查不到不等於暢通，要看皇后鎮市議會。</p>
+ ${S?'':`<h2>附近，或日期碰不到的</h2><ul>${L(r.nearby,ev)}</ul>
+ ${r.news?.length?`<h2>最近的新聞</h2><ul>${L(r.news,n=>`<li class="rd"><p class="small">${esc(n.date)}</p>${ext(n.url,n.title)||esc(n.title)}<p>${esc(n.note)}</p></li>`)}</ul>`:''}
+`}${S?'':off}</div>`}
+
+const ro=typeof ResizeObserver=='function'?new ResizeObserver(e=>e.forEach(x=>{const w=x.target.clientWidth+'x'+x.target.clientHeight;if(x.target.dataset.w!=w){x.target.dataset.w=w;draw(x.target)}})):null;
+let cur='';
+function render(keep){
+ const t=today();let h=location.hash.slice(1),i=DAYS.findIndex(d=>id(d)==h);
+ if(i<0&&!['map','weather','roads'].includes(h)){if(t>=0){i=t;h=id(DAYS[t])}else h='map'}
+ const y=scrollY,main=$('#main');
+ $('#strip').hidden=i<0;$('#strip').style.display=i<0?'none':'';
+ ro?.disconnect();
+ main.innerHTML=i>=0?dayView(i):h=='weather'?wxView():h=='roads'?rdView():mapView();
+ main.querySelectorAll('.map').forEach(m=>{draw(m);m.dataset.w=m.clientWidth+'x'+m.clientHeight;ro?.observe(m)});
+ document.querySelectorAll('#tabs a').forEach(a=>{const on=a.dataset.v==(i>=0?'day':h);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ $('#tabs a').href='#'+id(DAYS[i>=0?i:Math.max(t,0)]);
+ [...$('#strip').children].forEach((b,j)=>{j==i?b.setAttribute('aria-current','date'):b.removeAttribute('aria-current');b.classList.toggle('today',j==t);if(j==i)$('#strip').scrollLeft=b.offsetLeft-($('#strip').clientWidth-48)/2});
+ if(i>=0&&i==t){const n=local().slice(11,16);main.querySelectorAll('.tl').forEach(l=>{const c=[...l.children].filter(e=>/^\d/.test(e.dataset.t)&&e.dataset.t<=n&&!(DAYS[i].d=='01-18'&&e.dataset.t=='01:00')).at(-1);if(c){c.classList.add('now');c.lastElementChild.insertAdjacentHTML('beforeend','<em>現在</em>')}})}
+ if(keep)scrollTo(0,y);else if(cur&&cur!=h){scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}
+ cur=h}
+$('#strip').innerHTML=DAYS.map(d=>`<button type="button" data-h="${id(d)}" aria-label="1月${+d.d.slice(3)}日 週${d.w} ${esc(d.title)}"><small>${d.w}</small>${+d.d.slice(3)}</button>`).join('');
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.h});
+addEventListener('hashchange',()=>render());
+render();
+
+// ---- 抓最新資料：天氣直接讀 Open-Meteo，路況讀排程產生的 roads.json ----
+const GET={
+ async weather(){
+  const ks=Object.keys(PLACES),at=i=>ks.map(k=>PT[k][i]).join();
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at(1)}&longitude=${at(0)}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Pacific%2FAuckland&forecast_days=16`,{cache:'no-store',signal:AbortSignal.timeout?.(2e4)});
+  if(!r.ok)throw r.status;
+  const a=await r.json(),days={};
+  if(!Array.isArray(a)||a.length!=ks.length)throw 'format';
+  ks.forEach((k,i)=>{const d=a[i].daily;days[k]={};d.time.forEach((t,j)=>{const v=[d.weather_code[j],d.temperature_2m_max[j],d.temperature_2m_min[j]];if(v.every(Number.isFinite))days[k][t]=[wmo(v[0]),Math.round(v[1]),Math.round(v[2])]})});
+  if(!ks.every(k=>Object.keys(days[k]).length))throw 'empty';
+  return{checkedAt:new Date().toISOString(),source:'Open-Meteo',days,warnings:[]}},
+ async roads(){
+  const r=await fetch('roads.json',{cache:'no-store',signal:AbortSignal.timeout?.(2e4)});if(!r.ok)throw r.status;
+  const v=await r.json();if(!v.milford||!Date.parse(v.checkedAt))throw 'format';
+  if(r.headers.get('x-from-cache')){newer('roads',v);throw 'offline'} // sw.js 給的是上次的，不算抓到
+  return v}};
+const got={weather:0,roads:0},busy={};
+async function pull(k){
+ if(busy[k])return;busy[k]=1;
+ try{const v=await GET[k]();if(newer(k,v))try{localStorage.setItem('nz-'+k,JSON.stringify(v))}catch{}conn[k]='ok';got[k]=Date.now()}catch{conn[k]='none'}
+ busy[k]=0;render(1)}
+const refresh=all=>{for(const k in GET)if(all||Date.now()-got[k]>18e5)pull(k)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render(1);refresh()}});
+addEventListener('online',()=>refresh(1));
+refresh(1);
+navigator.serviceWorker?.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
