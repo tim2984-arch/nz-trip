@@ -39,6 +39,28 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .map a:focus-visible .pt{stroke:var(--route)}
 .sc{stroke:var(--ink);stroke-width:2;fill:none}
 .credit{font-size:13px;color:var(--soft);padding:6px 16px 0}
+/* 路況地圖 */
+:root{--closed:#d3121f;--delay:#f28a00;--caution:#ffd21f;--closed2:#c00d1a;--delay2:#a85500;--caution2:#7a5c00;--unk:#55666c}
+@media (prefers-color-scheme:dark){:root{--closed2:#ff7b80;--delay2:#ffa640;--caution2:#ffd21f}}
+:root[data-theme="light"]{--closed2:#c00d1a;--delay2:#a85500;--caution2:#7a5c00}
+:root[data-theme="dark"]{--closed2:#ff7b80;--delay2:#ffa640;--caution2:#ffd21f}
+.map{position:relative}
+.map.roads{border-radius:14px}.roads .rt{stroke:var(--ink)}
+.sg,.sgc{fill:none;stroke-linecap:round;stroke-linejoin:round}.sgc{stroke:var(--ink);stroke-width:9}
+.sg{stroke-width:6}.sg.closed{stroke:var(--closed)}.sg.delay{stroke:var(--delay)}.sg.caution{stroke:var(--caution)}
+.sgc.unknown{stroke:var(--land);stroke-width:7}.sg.unknown{stroke:var(--soft);stroke-width:4;stroke-dasharray:1 7}
+.ld{stroke:var(--ink);stroke-width:1.500}.ldp{fill:var(--ink);stroke:var(--land)}
+.sn .f{stroke:#fff;stroke-width:2;stroke-linejoin:round}.sn .g{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.sn.closed .f{fill:var(--closed)}.sn.delay .f{fill:var(--delay);stroke:#111}.sn.caution .f{fill:var(--caution);stroke:#111}.sn.unknown .f{fill:var(--unk)}
+.sn.delay .g,.sn.caution .g{stroke:#111}
+.sn.sm .f{fill:var(--bg);stroke-width:3}.sn.sm.closed *{stroke:var(--closed2)}.sn.sm.delay *{stroke:var(--delay2)}.sn.sm.caution *{stroke:var(--caution2)}
+.mk{outline:0}.map .mk:focus-visible>circle{stroke:var(--route);stroke-width:3}
+.aged .rk,.aged.roads svg{opacity:.4}.aged.roads .rk{opacity:1}.aged.roads{background:var(--fill)}
+.aw{position:absolute;left:10px;top:10px;background:var(--note);color:var(--ink);border:2px solid var(--route);border-radius:8px;padding:4px 10px;font-size:15px;font-weight:700}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 4px;font-size:15px}.lg li{display:flex;align-items:center;gap:6px}
+.si{width:24px;height:24px;vertical-align:-6px;margin-right:6px;flex:none}.lg .si{margin:0}
+@keyframes hit{0%,60%{background:var(--note);box-shadow:0 0 0 6px var(--note)}}
+.hit{animation:hit 2.500s ease-out;outline:0}
 /* 每日 */
 .head{padding-top:18px}.head .date{color:var(--soft);font-size:16px}
 .head p.sum{margin-top:8px}
@@ -86,6 +108,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1160px;margin:0 auto;align-items:start}
  .two .pic{position:sticky;top:66px;padding:18px 0 0 16px}.two .map{border-radius:14px;height:calc(100vh - 210px);min-height:380px}
  .two.nomap{display:block;max-width:680px}
- .map.all{height:calc(100vh - 150px)!important}
+ .map.all{height:calc(100vh - 150px)!important}.map.all.roads{height:600px!important}
 }
 @media (prefers-reduced-motion:no-preference){#strip{scroll-behavior:smooth}}

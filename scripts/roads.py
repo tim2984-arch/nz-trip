@@ -67,6 +67,53 @@ def point_km(p, line):
     return best
 
 
+def chain(parts):
+    """把頭尾相接（1 公里內）的線段接成一條，回傳最長的那條；只有點就回傳 None。"""
+    length = lambda l: sum(math.dist(a, b) for a, b in zip(l, l[1:]))
+    out = []
+    for p in (p for p in parts if len(p) > 1):
+        for i, o in enumerate(out):
+            gap, joined = min(((point_km(a[-1], [b[0]]), a + b)
+                               for a in (o, o[::-1]) for b in (p, p[::-1])), key=lambda g: g[0])
+            if gap < 1:
+                out[i] = joined
+                break
+        else:
+            out.append(p)
+    return max(out, key=length) if out else None
+
+
+def simplify(line, limit=30):
+    """Douglas-Peucker，容許誤差一直放大到剩 limit 點以內。"""
+    def cut(l, tol):
+        if len(l) < 3:
+            return l
+        km, i = max((point_km(p, [l[0], l[-1]]), i) for i, p in enumerate(l[1:-1], 1))
+        return cut(l[:i + 1], tol)[:-1] + cut(l[i:], tol) if km > tol else [l[0], l[-1]]
+    tol = .02
+    while len(line) > limit:
+        line, tol = cut(line, tol), tol * 2
+    return line
+
+
+def place_on_map(parts):
+    """地圖標記用：at 是代表點（線段取中間），line 是受影響的路段。"""
+    if not parts:
+        return {}
+    r = lambda p: [round(p[0], 4), round(p[1], 4)]
+    line = chain(parts)
+    if not line:
+        return {'at': r(parts[0][0])}
+    half, at = sum(math.dist(a, b) for a, b in zip(line, line[1:])) / 2, line[0]
+    for a, b in zip(line, line[1:]):
+        d = math.dist(a, b)
+        if d and half <= d:
+            at = (a[0] + (b[0] - a[0]) * half / d, a[1] + (b[1] - a[1]) * half / d)
+            break
+        half -= d
+    return {'at': r(at), 'line': [r(p) for p in simplify(line)]}
+
+
 def distance(event, line):
     """事件到路線的最短距離；兩邊的頂點都量，長路段中間經過也算得到。"""
     return min(min([point_km(p, line) for p in e] + [point_km(p, e) for p in line]) for e in event)
@@ -107,7 +154,7 @@ def convert(raw, now, routes):
             end = None
         place = re.sub(r'^\s*SH\s*\d+[A-Z]?[\s,]*', '', e.get('locationArea') or '').strip()
         text = f"{period(start, end)}。{(e.get('eventComments') or '').strip()}"
-        item = {'hw': hw or '公路', 'place': place, 'impact': imp, 'text': text}
+        item = {'hw': hw or '公路', 'place': place, 'impact': imp, 'text': text, **place_on_map(geo)}
         if not geo:                # 沒有座標就無法判斷，走得到的公路才列出來
             if any(hw in hws.split() for _, hws in DAYS.values()):
                 nearby.append({**item, 'text': 'NZTA 沒給座標，無法判斷是否在路線上。' + text})
@@ -137,7 +184,8 @@ def milford_state(found):
     return {'state': item['impact'], 'text': item['place'], 'weather': item['text'],
             'next': (f'NZTA {m.month}/{m.day} {m:%H:%M} 更新。' if m else '')
             + (f'同一條路共有 {len(found)} 則，這是最嚴重的一則。' if len(found) > 1 else '')
-            + '出發前請看官方頁。'}
+            + '出發前請看官方頁。',
+            **{k: item[k] for k in ('at', 'line') if k in item}}
 
 
 def main():

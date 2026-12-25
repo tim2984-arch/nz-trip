@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T09:44:41Z",
+ "checkedAt": "2026-12-25T10:04:22Z",
  "milford": {
   "state": "unknown",
   "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
@@ -12,6 +12,20 @@
    "place": "Henley, Allanton-Waihola Road",
    "impact": "caution",
    "text": "11/2 到 2/5。Due to road resurfacing and other maintenance work, there will be Stop/Go traffic management with a 30km/h speed restriction in place from Monday 2nd November to Friday 5th February between 6am and 7pm.  Work will stop for the Christmas break from 18th December to Monday 11th January. Plan your journey accordingly allowing up to 20 minutes for your  travel. Please note these works are weather dependent and may be postponed at short notice",
+   "at": [
+    170.1686,
+    -45.9693
+   ],
+   "line": [
+    [
+     170.1592,
+     -45.9748
+    ],
+    [
+     170.1779,
+     -45.9638
+    ]
+   ],
    "days": [
     "01-27"
    ]
@@ -22,31 +36,89 @@
    "hw": "SH73",
    "place": "West Melton, between the intersections of Jowers Road and Buchanans Road",
    "impact": "closed",
-   "text": "12/25 起，結束時間未定。Due to a fire, SH73 is closed between the intersections of Jowers Road and Buchanans Road."
+   "text": "12/25 起，結束時間未定。Due to a fire, SH73 is closed between the intersections of Jowers Road and Buchanans Road.",
+   "at": [
+    172.4467,
+    -43.5177
+   ],
+   "line": [
+    [
+     172.4801,
+     -43.5118
+    ],
+    [
+     172.4298,
+     -43.5208
+    ],
+    [
+     172.4299,
+     -43.5208
+    ],
+    [
+     172.4133,
+     -43.5209
+    ]
+   ]
   },
   {
    "hw": "SH8",
    "place": "Fairlie, between the intersections of State Highway 79 and Gray Street",
    "impact": "closed",
-   "text": "在你們的路線上，但日期碰不到。1/1 14:00–15:00。Due to a public event, this section of road will be closed in both directions on Friday 1st January between 2pm and 3pm. Plan your journey accordingly, allowing extra time for travel."
+   "text": "在你們的路線上，但日期碰不到。1/1 14:00–15:00。Due to a public event, this section of road will be closed in both directions on Friday 1st January between 2pm and 3pm. Plan your journey accordingly, allowing extra time for travel.",
+   "at": [
+    170.8293,
+    -44.1005
+   ],
+   "line": [
+    [
+     170.8287,
+     -44.0975
+    ],
+    [
+     170.8298,
+     -44.1036
+    ]
+   ]
   },
   {
    "hw": "SH82",
    "place": "Waimate to Kurow (Waihao River Bridge)",
    "impact": "caution",
-   "text": "3/11 到 3/31。Due to bridge replacement works, there will be temporary traffic signals in place 24/7 until further notice. Please note that works will occur on Monday 28th September (South Canterbury Anniversary Day). Road users are advised to expect delays."
+   "text": "3/11 到 3/31。Due to bridge replacement works, there will be temporary traffic signals in place 24/7 until further notice. Please note that works will occur on Monday 28th September (South Canterbury Anniversary Day). Road users are advised to expect delays.",
+   "at": [
+    170.9417,
+    -44.7869
+   ]
   },
   {
    "hw": "SH85",
    "place": "Morrisons",
    "impact": "caution",
-   "text": "1/7 到 1/8。Due to chip sealing work, there will be Stop/Go traffic management with a 30km/h speed restriction in place on Thursday 7th January & Friday 8th January between 7am and 6pm . Take extra care."
+   "text": "1/7 到 1/8。Due to chip sealing work, there will be Stop/Go traffic management with a 30km/h speed restriction in place on Thursday 7th January & Friday 8th January between 7am and 6pm . Take extra care.",
+   "at": [
+    170.4838,
+    -45.2697
+   ],
+   "line": [
+    [
+     170.4854,
+     -45.2732
+    ],
+    [
+     170.4822,
+     -45.2661
+    ]
+   ]
   },
   {
    "hw": "SH85",
    "place": "Waihemo",
    "impact": "caution",
-   "text": "1/11 到 3/5。Due to pavement maintenance works, there will be Stop/Go traffic management in place at all times from Thursday 14th January to Friday 5th March. Plan your journey accordingly and expect up to 5 minute delays."
+   "text": "1/11 到 3/5。Due to pavement maintenance works, there will be Stop/Go traffic management in place at all times from Thursday 14th January to Friday 5th March. Plan your journey accordingly and expect up to 5 minute delays.",
+   "at": [
+    170.5884,
+    -45.3251
+   ]
   }
  ],
  "news": []

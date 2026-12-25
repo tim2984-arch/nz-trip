@@ -32,7 +32,7 @@ const wid=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?14.5:8),0);
 function verts(p){let x=0,y=0,c='L',o=[];for(const m of p.matchAll(/([MLml])?\s*(-?[\d.]+)[ ,]?(-?[\d.]+)/g)){if(m[1])c=m[1];if(c>='a'){x+=+m[2];y+=+m[3]}else{x=+m[2];y=+m[3]}o.push([x,y])}return o}
 function draw(el){
  const W=el.clientWidth||390,H=el.clientHeight||(el.classList.contains('all')?500:250),all=el.classList.contains('all');
- const d=all?null:DAYS[+el.dataset.day];
+ const d=all?null:DAYS[+el.dataset.day],road=el.classList.contains('roads');
  let pts,paths,b;
  if(all){pts=[['1/17','chc',1],['1/18','tek',2],['1/20','cook',4],['1/21','wan',5],['1/23','qtn',7],['1/25','tea',9],['1/26','mil',10],['1/27','dud',11],['1/28','oam',12]].map(([t,k,i])=>({x:X(PT[k][0]),y:Y(PT[k][1]),t:PT[k][2],i}));paths=Object.values(MAP.routes);b=[250,2900,5050,6700]}
  else{pts=d.pts.map(p=>{const[k,t]=p.split(':');return{x:X(PT[k][0]),y:Y(PT[k][1]),t:t||PT[k][2]}});paths=MAP.routes[d.map]?[MAP.routes[d.map]]:[];
@@ -41,17 +41,30 @@ function draw(el){
  const k=Math.min((W-2*px)/bw,(H-2*py)/bh),tx=W/2-(b[0]+b[2])/2*k,ty=H/2-(b[1]+b[3])/2*k;
  const P=pts.map(p=>({...p,x:p.x*k+tx,y:p.y*k+ty})),used=P.map(p=>[p.x-8,p.y-8,p.x+8,p.y+8]);
  const hit=(a,c)=>Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]));
+ // 路況標記：先放嚴重的；太擠就往旁邊挪，再拉一條線指回原位
+ const S=stale('roads'),mk=all&&!road?[]:marks(d?.d),seat=[];
+ for(const m of mk){const r=m.small?9:m.t=='unknown'?11:13,x=X(m.at[0])*k+tx,y=Y(m.at[1])*k+ty;let at=[x,y];
+  find:for(let q=0;q<=72;q+=6)for(let a=0;a<(q?16:1);a++){const c=[x+q*Math.cos(a*Math.PI/8),y+q*Math.sin(a*Math.PI/8)];
+   if(c[0]>r+2&&c[0]<W-r-2&&c[1]>r+2&&c[1]<H-r-2&&seat.every(s=>Math.hypot(s.x-c[0],s.y-c[1])>=s.r+r+3)){at=c;break find}}
+  seat.push({m,r,x:at[0],y:at[1],ox:x,oy:y});used.push([at[0]-r-2,at[1]-r-2,at[0]+r+2,at[1]+r+2])}
+ const mil=all?road:d.d=='01-26',ms=mil&&milState(),dd=v=>'M'+v.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L');
+ const seg=(t,v)=>`<path class="sgc ${t}" d="${dd(v)}"/><path class="sg ${t}" d="${dd(v)}"/>`,own=ms&&ms!='open'&&MAP.routes.d11; // Milford 那段依狀態另外畫
+ if(own)verts(own).forEach(([x,y])=>used.push([x*k+tx-8,y*k+ty-8,x*k+tx+8,y*k+ty+8])); // 地名不要蓋住這段
+ const segs=(own?seg(ms,verts(own).map(([x,y])=>[x*k+tx,y*k+ty])):'')+mk.filter(m=>m.line&&!m.small&&(m.t=='closed'||m.t=='delay')).reverse().map(m=>seg(m.t,m.line.map(p=>[X(p[0])*k+tx,Y(p[1])*k+ty]))).join('');
+ const pins=seat.map(s=>`${Math.hypot(s.x-s.ox,s.y-s.oy)>3?`<path class="ld" d="M${s.ox.toFixed(1)} ${s.oy.toFixed(1)}L${s.x.toFixed(1)} ${s.y.toFixed(1)}"/><circle class="ldp" cx="${s.ox.toFixed(1)}" cy="${s.oy.toFixed(1)}" r="3"/>`:''}<a class="mk" href="#roads" data-go="${s.m.go}" aria-label="${esc(s.m.label)}${S&&s.m.t!='unknown'?'（舊資料）':''}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})"><circle r="${s.r+3}" fill="transparent"/>${SIGN(s.m.t,s.m.small)}</a>`).reverse().join('');
+ const dated=S&&(road||mk.some(m=>m.t!='unknown')); // 舊資料：路況頁整張變淡，每日頁只淡掉標記
+ el.classList.toggle('aged',dated);
  // 比例尺
  const km=[1,2,5,10,20,50,100].find(v=>v/.1112*k>=46)||100,sl=km/.1112*k;used.push([0,H-34,sl+30,H]);
  const near=W/k*.1112<40; // 小範圍時底圖的湖岸太粗，不畫
  const line=[];for(const r of paths){const v=verts(r).map(([x,y])=>[x*k+tx,y*k+ty]);v.forEach((a,i)=>{const c=v[i+1]||a,n=Math.max(1,Math.hypot(c[0]-a[0],c[1]-a[1])/6|0);for(let j=0;j<n;j++){const x=a[0]+(c[0]-a[0])*j/n,y=a[1]+(c[1]-a[1])*j/n;line.push([x-3,y-3,x+3,y+3])}})}
  let lab='';
  for(const p of P){const w=wid(p.t),h=17;let best,bs=1e9;
-  for(const[dx,dy]of[[12,5],[-w/2,-13],[-12-w,5],[-w/2,25],[9,-9],[9,20],[-9-w,-9],[-9-w,20],[12,-22],[12,34],[-12-w,-22],[-12-w,34]]){const q=[p.x+dx,p.y+dy-13,p.x+dx+w,p.y+dy+4];
-   const s=used.reduce((a,u)=>a+hit(q,u),0)*4+line.reduce((a,u)=>a+hit(q,u),0)+(Math.abs(dy-5)>18&&Math.abs(dx)==12?40:0)+P.reduce((a,o)=>o==p?a:a+(Math.hypot(Math.max(q[0]-o.x,0,o.x-q[2]),Math.max(q[1]-o.y,0,o.y-q[3]))<Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3]))+7?200:0),0)+((Math.max(0,4-q[0])+Math.max(0,q[2]-W+4))*h+(Math.max(0,3-q[1])+Math.max(0,q[3]-H+3))*w)*3;if(s<bs-.5){bs=s;best=q}}
+  for(const[dx,dy]of[[12,5],[-w/2,-13],[-12-w,5],[-w/2,25],[9,-9],[9,20],[-9-w,-9],[-9-w,20],[12,-22],[12,34],[-12-w,-22],[-12-w,34],...(mk.length?[[30,5],[30,20],[-30-w,5],[-w/2,42],[-w/2,-32]]:[])]){const q=[p.x+dx,p.y+dy-13,p.x+dx+w,p.y+dy+4];
+   const s=used.reduce((a,u)=>a+hit(q,u),0)*(mk.length?10:4)+line.reduce((a,u)=>a+hit(q,u),0)*(mk.length?2:1)+(Math.abs(dx)==30||dy==42||dy==-32?250:0)+(Math.abs(dy-5)>18&&Math.abs(dx)==12?40:0)+P.reduce((a,o)=>o==p?a:a+(Math.hypot(Math.max(q[0]-o.x,0,o.x-q[2]),Math.max(q[1]-o.y,0,o.y-q[3]))<Math.hypot(Math.max(q[0]-p.x,0,p.x-q[2]),Math.max(q[1]-p.y,0,p.y-q[3]))+7?200:0),0)+((Math.max(0,4-q[0])+Math.max(0,q[2]-W+4))*h+(Math.max(0,3-q[1])+Math.max(0,q[3]-H+3))*w)*(mk.length?20:3);if(s<bs-.5){bs=s;best=q}}
   used.push(best);const body=`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"/><text class="lb" x="${best[0].toFixed(1)}" y="${(best[1]+13).toFixed(1)}">${esc(p.t)}</text>`;
-  lab+=all?`<a href="#${id(DAYS[p.i])}" aria-label="${esc(p.t)}，${md(DAYS[p.i].d)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="20" fill="transparent"/>${body}</a>`:body}
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="${all?'group':'img'}" aria-label="${esc(all?'南島全程路線，點地名看那一天':'路線：'+P.map(p=>p.t).join('、'))}"><g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(5)})"><path class="land" d="${MAP.coast}"/>${near?"":`<path class="lake" d="${MAP.lakes}"/>`}${paths.map(r=>`<path class="rt" d="${r}"/>`).join('')}</g>${lab}<path class="sc" d="M12 ${H-16}v6h${sl.toFixed(1)}v-6"/><text class="lb" x="16" y="${H-17}">${km} 公里</text></svg>`}
+  lab+=all&&!road?`<a href="#${id(DAYS[p.i])}" aria-label="${esc(p.t)}，${md(DAYS[p.i].d)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="20" fill="transparent"/>${body}</a>`:body}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="${all||mk.length?'group':'img'}" aria-label="${esc(road?'路況地圖，點標記看說明':all?'南島全程路線，點地名看那一天':'路線：'+P.map(p=>p.t).join('、'))}"><g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(5)})"><path class="land" d="${MAP.coast}"/>${near?"":`<path class="lake" d="${MAP.lakes}"/>`}${paths.filter(r=>r!=own).map(r=>`<path class="rt" d="${r}"/>`).join('')}</g><g class="rk">${segs}</g>${lab}<path class="sc" d="M12 ${H-16}v6h${sl.toFixed(1)}v-6"/><text class="lb" x="16" y="${H-17}">${km} 公里</text><g class="rk">${pins}</g></svg>${dated?`<p class="aw">這是 ${nz(live.roads.checkedAt).split(' ')[0]} 的舊${road?'資料':'路況'}</p>`:''}`}
 
 // ---- 天氣與路況資料 ----
 let live={weather:BASE.weather,roads:BASE.roads},conn={weather:'wait',roads:'wait'};
@@ -82,7 +95,29 @@ function stamp(k,src){const t=live[k].checkedAt,off=conn[k]=='none'?'剛才連�
 const evs=d=>(live.roads.events||[]).filter(e=>(e.days||[]).includes(d));
 const TAG={closed:['封閉','bad'],delay:['延誤','bad'],caution:['注意',''],open:['開放',''],unknown:['狀態不明','']};
 const hw=s=>esc(String(s??'').replace(/^SH(\d+[A-Z]?)$/,'$1 號公路（SH$1）'));
-const tag=i=>{const t=TAG[i]||TAG.caution;return `<span class="tag ${t[1]}">${t[0]}</span>`};
+// 路況符號：形狀和圖案都不同，不只靠顏色。small＝附近或日期碰不到的，空心
+const SIGN=(t,small)=>`<g class="sn ${t}${small?' sm':''}"${small?' transform="scale(.68)"':t=='unknown'?' transform="scale(.85)"':''}>${{closed:'<circle class="f" r="12"/><path class="g" d="M-6 0H6" stroke-width="4.500"/>',
+delay:'<rect class="f" x="-11" y="-11" width="22" height="22" rx="4"/><path class="g" d="M-5-6.500H5M-5 6.500H5M-4-6.500C-4-1 4 1 4 6.500M4-6.500C4-1-4 1-4 6.500"/>',
+caution:'<path class="f" d="M0-12L13 10H-13z"/><path class="g" d="M0-4V2.500M0 6.500V6.600" stroke-width="3"/>',
+unknown:'<circle class="f" r="12"/><path class="g" d="M-3.500-3.500C-3.500-8 4-8 4-3.500C4-.5 0-.5 0 2.500M0 6.500V6.600" stroke-width="2.600"/>'}[t]}</g>`;
+const sig=(t,s)=>`<svg class="si" viewBox="-15 -15 30 30" aria-hidden="true">${SIGN(t,s)}</svg>`;
+const kind=i=>['closed','delay','caution'].includes(i)?i:'caution';
+// 資料舊了，頁面就不講 Milford 狀態，地圖也當成不明
+const milState=()=>{const s=live.roads.milford.state;return stale('roads')?'unknown':s=='open'||s=='unknown'?s:kind(s)};
+const pt=a=>Array.isArray(a)&&a.length==2&&a.every(Number.isFinite);
+// 地圖上要放的標記，依嚴重程度排。day 空白＝路況頁（全部），有日期＝只放那天的
+function marks(day){
+ const r=live.roads,o=[],near=!day&&!stale('roads'),same=(a,l)=>(l||[]).some(e=>pt(e.at)&&e.at+''==a+'');
+ const add=(e,go,small)=>{if(pt(e.at)){const t=kind(e.impact);o.push({t,at:e.at,line:Array.isArray(e.line)&&e.line.length>1&&e.line.every(pt)?e.line:null,go,small,label:`${TAG[t][0]}：${e.hw} ${e.place}${small?'（附近，或日期碰不到）':''}`})}};
+ (r.events||[]).forEach((e,i)=>{if(!day||(e.days||[]).includes(day))add(e,'e'+i)});
+ o.sort((a,b)=>(a.t!='closed')-(b.t!='closed')||(a.t!='delay')-(b.t!='delay'));
+ const ms=milState(),m=r.milford,v=verts(MAP.routes.d11),c=v[v.length>>1],mid=[c[0]/713.25+166,-40-c[1]/1000],at=ms!='unknown'&&pt(m.at)?m.at:mid;
+ const mil=(!day||day=='01-26')&&ms!='open'&&!(ms!='unknown'&&same(at,r.events));
+ if(mil)o.push({t:ms,at,go:'rd-mil',label:`Milford 公路 SH94：${TAG[ms][0]}`});
+ for(const[d,p,n]of[['01-23','crown','Crown Range 公路'],['01-25','bobs','Glenorchy 公路']])if(!day||day==d)o.push({t:'unknown',at:PT[p].slice(0,2),go:'rd-loc',label:n+'：NZTA 不列，查不到不等於暢通'});
+ if(near)(r.nearby||[]).forEach((e,i)=>{if(!(mil&&ms!='unknown'&&pt(e.at)&&e.at+''==at+''))add(e,'n'+i,1)});
+ return o}
+const tag=i=>{const t=TAG[i]||TAG.caution;return `${i=='open'?'':sig(i=='unknown'?i:kind(i))}<span class="tag ${t[1]}">${t[0]}</span>`};
 
 // ---- 畫面 ----
 const row=x=>`<li class="${x[2]?'k':''}" data-t="${esc(x[0])}"><time>${esc(x[0])}</time><span>${esc(x[1])}</span></li>`;
@@ -97,7 +132,7 @@ function dayView(i){
   d.wx.length&&['天氣',wx+(has?`<span class="small">${ago(live.weather.checkedAt)}查的預報，不是即時。${FROM()}</span>`:`<span class="small">${stale('weather')?d.wx.map(k=>ext('https://www.metservice.com/'+PLACES[k].u,PLACES[k].n+'即時預報')).join('、'):'還沒有這天的預報，出發前兩週左右才有'}</span>`)],
   p&&i<14&&['日落',sunset(d.d,PT[d.wx.at(-1)][0],PT[d.wx.at(-1)][1])],
   d.wx.includes('mil')&&['公路',stale('roads')?`Milford 公路<span class="small">${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','看官方即時狀態')}</span>`:`Milford 公路 ${tag(live.roads.milford.state)}${esc(live.roads.milford.text)}<span class="small">${ago(live.roads.checkedAt)}查的。<a href="#roads">看路況</a>，${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','官方即時狀態')}</span>`]].filter(Boolean);
- const warn=[...(d.warn||[]).map(esc),...evs(d.d).map(e=>`${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b>：${esc(e.text)}<span class="small"> ${ago(live.roads.checkedAt)}查的</span>`)];
+ const warn=[...(d.warn||[]).map(esc),...evs(d.d).map(e=>`<i id="e${live.roads.events.indexOf(e)}"></i>${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b>：${esc(e.text)}<span class="small"> ${ago(live.roads.checkedAt)}查的</span>`)];
  let whole='';if(legs.length>1&&ORIGIN[d.d]){const q=legs.filter(l=>!['Omarama','Tarras','Frankton'].includes(l[1])).map(l=>l[4]); // 手機版 Google 地圖最多三個中途點
  whole=`<a class="btn" href="${esc(nav(q.at(-1),ORIGIN[d.d],q.slice(0,-1).join('|')))}" target="_blank" rel="noopener">在 Google 地圖打開整天路線</a>`}
  const tl=(d.split||[]).map(([n,l])=>`<h3 class="who">${n}</h3><ol class="tl">${l.map(row).join('')}</ol>`).join('')+(d.tt?`<h3 class="who">${d.tt}</h3>`:'')+`<ol class="tl">${d.t.map(row).join('')}</ol>`;
@@ -130,18 +165,27 @@ function wxView(){
  <p class="small">一月平均是 1991 到 2020 年的統計（NIWA），不是預報。每天的圖示看白天 8 點到 20 點大部分時間的天氣，只有清晨或半夜的霧和雨不算；沒下雨而白天陣風到時速 60 公里以上會標強風。預報最多 16 天，越遠越不準；這裡列最近 6 天，你們在的日期會標成粉紅色，更遠的在「每日」那頁看。</p></div>`}
 function rdView(){
  const r=live.roads,m=r.milford,L=(a,f)=>a&&a.length?a.map(f).join(''):'<p>查的時候沒有。</p>';
- const ev=e=>`<li class="rd">${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b><p>${esc(e.text)}</p>${e.days?.length?`<p class="small">會碰到：${e.days.map(d=>{const x=DAYS.find(y=>y.d==d);return x?`<a href="#${id(x)}">${md(d)} ${esc(x.title)}</a>`:''}).join('、')}</p>`:''}</li>`;
+ const ev=p=>(e,i)=>`<li class="rd" id="${p+i}">${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b><p>${esc(e.text)}</p>${e.days?.length?`<p class="small">會碰到：${e.days.map(d=>{const x=DAYS.find(y=>y.d==d);return x?`<a href="#${id(x)}">${md(d)} ${esc(x.title)}</a>`:''}).join('、')}</p>`:''}</li>`;
  const S=stale('roads'),off=`<h2>${S?'即時路況':'出發前看官方的'}</h2><ul class="legs">${[['NZTA 坎特伯雷路況','https://www.journeys.nzta.govt.nz/highway-conditions/canterbury','基督城、Tekapo、Mt Cook、Oamaru 以北'],['NZTA Otago 路況','https://www.journeys.nzta.govt.nz/highway-conditions/otago','Wānaka、皇后鎮、但尼丁'],['NZTA Southland 路況','https://www.journeys.nzta.govt.nz/highway-conditions/southland','Te Anau、Milford'],['NZTA 路況快報','https://www.journeys.nzta.govt.nz/traffic-bulletins','封路和事故的新聞'],['皇后鎮市議會 Facebook','https://www.facebook.com/QLDCinfo/','Crown Range、Glenorchy 公路，NZTA 不會列']].map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener"><span><b>${l[0]}</b><span class="small">${l[2]}</span></span><i>打開</i></a></li>`).join('')}</ul>`;
  return `<div class="wrap"><header class="head"><h1 tabindex="-1">路況</h1></header>${stamp('roads','NZTA 紐西蘭公路局')}${S?off:''}
- <h2>Milford 公路（SH94）</h2>${S?'':`<p class="big">${tag(m.state)}${esc(m.text)}</p>${m.weather?`<p>${esc(m.weather)}</p>`:''}${m.next?`<p class="small">${esc(m.next)}</p>`:''}`}<p class="links">${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','Milford 公路官方狀態')}</p>
- <h2>你們路線上</h2><ul>${L(r.events,ev)}</ul>
- <p class="small">事件說明是 NZTA 的英文原文。Crown Range 和 Glenorchy 公路是地方道路，NZTA 不會列，查不到不等於暢通，要看皇后鎮市議會。</p>
- ${S?'':`<h2>附近，或日期碰不到的</h2><ul>${L(r.nearby,ev)}</ul>
+ <h2>地圖</h2><div class="map all roads"></div>
+ <ul class="lg">${[['closed','封閉，不能走'],['delay','延誤'],['caution','注意'],['unknown','狀態不明，不等於暢通'],...S?[]:[['closed','空心小圖：附近，或日期碰不到',1]]].map(([t,n,s])=>`<li>${sig(t,s)}${n}</li>`).join('')}</ul>
+ ${(r.events||[]).length?'':`<p>NZTA ${S?'當時':'目前'}沒有列出路線上的事件，不代表一定暢通。</p>`}
+ <p class="small">點標記看說明。${(n=>n?`有 ${n} 則沒有座標，地圖上沒標，請看下面清單。`:'')([...r.events||[],...S?[]:r.nearby||[]].filter(e=>!pt(e.at)).length)}</p>
+ <h2 id="rd-mil">Milford 公路（SH94）</h2>${S?'':`<p class="big">${tag(m.state)}${esc(m.text)}</p>${m.weather?`<p>${esc(m.weather)}</p>`:''}${m.next?`<p class="small">${esc(m.next)}</p>`:''}`}<p class="links">${ext('https://www.nzta.govt.nz/projects/sh94-milford-road','Milford 公路官方狀態')}</p>
+ <h2>你們路線上</h2><ul>${L(r.events,ev('e'))}</ul>
+ <p class="small" id="rd-loc">事件說明是 NZTA 的英文原文。Crown Range 和 Glenorchy 公路是地方道路，NZTA 不會列，查不到不等於暢通，要看皇后鎮市議會。</p>
+ ${S?'':`<h2>附近，或日期碰不到的</h2><ul>${L(r.nearby,ev('n'))}</ul>
  ${r.news?.length?`<h2>最近的新聞</h2><ul>${L(r.news,n=>`<li class="rd"><p class="small">${esc(n.date)}</p>${ext(n.url,n.title)||esc(n.title)}<p>${esc(n.note)}</p></li>`)}</ul>`:''}
 `}${S?'':off}</div>`}
 
 const ro=typeof ResizeObserver=='function'?new ResizeObserver(e=>e.forEach(x=>{const w=x.target.clientWidth+'x'+x.target.clientHeight;if(x.target.dataset.w!=w){x.target.dataset.w=w;draw(x.target)}})):null;
-let cur='';
+let cur='',jump='';
+// 點地圖標記：這一頁有那一則就捲過去，沒有就先換到路況頁
+function show(k){let e=document.getElementById(k);if(!e)return;e=e.closest('li')||e;
+ e.tabIndex=-1;e.scrollIntoView({block:'center'});e.focus({preventScroll:true});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
+$('#main').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();
+ if(document.getElementById(a.dataset.go))show(a.dataset.go);else{jump=a.dataset.go;location.hash='roads'}});
 function render(keep){
  const t=today();let h=location.hash.slice(1),i=DAYS.findIndex(d=>id(d)==h);
  if(i<0&&!['map','weather','roads'].includes(h)){if(t>=0){i=t;h=id(DAYS[t])}else h='map'}
@@ -155,7 +199,7 @@ function render(keep){
  [...$('#strip').children].forEach((b,j)=>{j==i?b.setAttribute('aria-current','date'):b.removeAttribute('aria-current');b.classList.toggle('today',j==t);if(j==i)$('#strip').scrollLeft=b.offsetLeft-($('#strip').clientWidth-48)/2});
  if(i>=0&&i==t){const n=local().slice(11,16);main.querySelectorAll('.tl').forEach(l=>{const c=[...l.children].filter(e=>/^\d/.test(e.dataset.t)&&e.dataset.t<=n&&!(DAYS[i].d=='01-18'&&e.dataset.t=='01:00')).at(-1);if(c){c.classList.add('now');c.lastElementChild.insertAdjacentHTML('beforeend','<em>現在</em>')}})}
  if(keep)scrollTo(0,y);else if(cur&&cur!=h){scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}
- cur=h}
+ cur=h;if(jump&&h=='roads'){show(jump);jump=''}}
 $('#strip').innerHTML=DAYS.map(d=>`<button type="button" data-h="${id(d)}" aria-label="1月${+d.d.slice(3)}日 週${d.w} ${esc(d.title)}"><small>${d.w}</small>${+d.d.slice(3)}</button>`).join('');
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.h});
 addEventListener('hashchange',()=>render());
