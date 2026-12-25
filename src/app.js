@@ -61,6 +61,11 @@ const COND={sun:'晴',part:'多雲時晴',cloud:'陰',shower:'陣雨',rain:'下�
 const CL='<path d="M9 23h13a5 5 0 0 0 .6-10A8 8 0 0 0 7.5 14.6 4.3 4.3 0 0 0 9 23z"/>',CU='<path d="M9 18h13a5 5 0 0 0 .6-10A8 8 0 0 0 7.5 9.6 4.3 4.3 0 0 0 9 18z"/>';
 // WMO 天氣代碼 → 上面的代碼
 const wmo=c=>c<2?'sun':c==2?'part':c==3?'cloud':c<50?'fog':c<55?'shower':c==65||c==82||c>=95?'heavy':c>=71&&c<=77||c==85||c==86?'snow':c==80||c==81?'shower':'rain';
+// 白天（8–20 時）每小時的代碼 → 當天圖示：看白天大部分時間的樣子，不取最差的那一小時（但白天只要有一小時大雨，至少標下雨）。g 是白天最大陣風（公里／時）
+const daytime=(cs,g)=>{const n=k=>cs.filter(c=>c==k).length,wet=n('shower')+n('rain')+n('heavy')+n('snow');
+ if(n('heavy')>=2)return'heavy';if(n('snow')>=2)return'snow';if(n('rain')+n('heavy')>=4||n('heavy'))return'rain';if(wet>=2)return'shower';
+ if(n('fog')*2>=cs.length)return'fog';if(g>=60)return'wind';
+ const m=cs.reduce((t,c)=>t+(c=='sun'?0:c=='part'?1:2),0)/cs.length;return m<.6?'sun':m<1.5?'part':'cloud'};
 const ICON={sun:'<g class="s"><circle cx="16" cy="16" r="6"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M7 7l2 2M23 23l2 2M25 7l-2 2M9 23l-2 2"/></g>',
 part:'<g class="s"><path d="M8 11a5 5 0 0 1 8-4M11 1.500v1.500M3 10h1.500M5 4l1.200 1.200"/></g>'+CL,cloud:CL,shower:CU+'<path class="r" d="M12 22l-1 4M20 22l-1 4"/>',
 rain:CU+'<path class="r" d="M10 22l-1.500 6M16 22l-1.500 6M22 22l-1.500 6"/>',heavy:CU+'<path class="r" stroke-width="3" d="M9 22l-2 7M14 22l-2 7M19 22l-2 7M24 22l-2 7"/>',
@@ -122,7 +127,7 @@ function wxView(){
  ${Object.entries(PLACES).map(([k,p])=>{const f=Object.entries(w.days?.[k]||{}).filter(([d])=>d>=s).sort().slice(0,6);const on=DAYS.filter(d=>d.wx.includes(k)).map(d=>'2027-'+d.d);
  return `<section class="wx"><header><h3>${esc(p.n)}</h3><span class="small">你們 ${esc(p.on)} 在這裡</span></header>${f.length?`<ul class="fc">${f.map(([d,v])=>`<li class="${on.includes(d)?'trip':''}"><small>${+d.slice(5,7)}/${+d.slice(8)}</small>${icon(v[0])}<b>${+v[1]}°</b>${+v[2]}°<small>${esc((COND[v[0]]||'').replace('多雲時晴','多雲'))}</small></li>`).join('')}</ul>`:''}
  <p class="small">${norm(k)}${p.note?`。${esc(p.note)}`:''}</p><p class="links">${ext('https://www.metservice.com/'+p.u,p.n+' 即時預報')}</p></section>`}).join('')}
- <p class="small">一月平均是 1991 到 2020 年的統計（NIWA），不是預報。每天的圖示是當天最差的天氣，清晨起霧也會標成有霧。預報最多 16 天，越遠越不準；這裡列最近 6 天，你們在的日期會標成粉紅色，更遠的在「每日」那頁看。</p></div>`}
+ <p class="small">一月平均是 1991 到 2020 年的統計（NIWA），不是預報。每天的圖示看白天 8 點到 20 點大部分時間的天氣，只有清晨或半夜的霧和雨不算；沒下雨而白天陣風到時速 60 公里以上會標強風。預報最多 16 天，越遠越不準；這裡列最近 6 天，你們在的日期會標成粉紅色，更遠的在「每日」那頁看。</p></div>`}
 function rdView(){
  const r=live.roads,m=r.milford,L=(a,f)=>a&&a.length?a.map(f).join(''):'<p>查的時候沒有。</p>';
  const ev=e=>`<li class="rd">${tag(e.impact)}<b>${hw(e.hw)} ${esc(e.place)}</b><p>${esc(e.text)}</p>${e.days?.length?`<p class="small">會碰到：${e.days.map(d=>{const x=DAYS.find(y=>y.d==d);return x?`<a href="#${id(x)}">${md(d)} ${esc(x.title)}</a>`:''}).join('、')}</p>`:''}</li>`;
@@ -160,11 +165,13 @@ render();
 const GET={
  async weather(){
   const ks=Object.keys(PLACES),at=i=>ks.map(k=>PT[k][i]).join();
-  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at(1)}&longitude=${at(0)}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Pacific%2FAuckland&forecast_days=16`,{cache:'no-store',signal:AbortSignal.timeout?.(2e4)});
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${at(1)}&longitude=${at(0)}&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=weather_code,wind_gusts_10m&timezone=Pacific%2FAuckland&forecast_days=16`,{cache:'no-store',signal:AbortSignal.timeout?.(2e4)});
   if(!r.ok)throw r.status;
   const a=await r.json(),days={};
   if(!Array.isArray(a)||a.length!=ks.length)throw 'format';
-  ks.forEach((k,i)=>{const d=a[i].daily;days[k]={};d.time.forEach((t,j)=>{const v=[d.weather_code[j],d.temperature_2m_max[j],d.temperature_2m_min[j]];if(v.every(Number.isFinite))days[k][t]=[wmo(v[0]),Math.round(v[1]),Math.round(v[2])]})});
+  ks.forEach((k,i)=>{const d=a[i].daily,h=a[i].hourly,by={};days[k]={};
+   h?.time?.forEach((t,j)=>{const hr=+t.slice(11,13),c=h.weather_code?.[j];if(hr<8||hr>20||!Number.isFinite(c))return;const o=by[t.slice(0,10)]??={cs:[],g:0};o.cs.push(wmo(c));o.g=Math.max(o.g,h.wind_gusts_10m?.[j]||0)});
+   d.time.forEach((t,j)=>{const v=[d.weather_code[j],d.temperature_2m_max[j],d.temperature_2m_min[j]],o=by[t];if(v.every(Number.isFinite))days[k][t]=[o?.cs.length>=7?daytime(o.cs,o.g):wmo(v[0]),Math.round(v[1]),Math.round(v[2])]})});
   if(!ks.every(k=>Object.keys(days[k]).length))throw 'empty';
   return{checkedAt:new Date().toISOString(),source:'Open-Meteo',days,warnings:[]}},
  async roads(){
