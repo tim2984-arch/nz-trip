@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T10:04:22Z",
+ "checkedAt": "2026-12-25T17:14:27Z",
  "milford": {
   "state": "unknown",
   "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
@@ -32,34 +32,6 @@
   }
  ],
  "nearby": [
-  {
-   "hw": "SH73",
-   "place": "West Melton, between the intersections of Jowers Road and Buchanans Road",
-   "impact": "closed",
-   "text": "12/25 起，結束時間未定。Due to a fire, SH73 is closed between the intersections of Jowers Road and Buchanans Road.",
-   "at": [
-    172.4467,
-    -43.5177
-   ],
-   "line": [
-    [
-     172.4801,
-     -43.5118
-    ],
-    [
-     172.4298,
-     -43.5208
-    ],
-    [
-     172.4299,
-     -43.5208
-    ],
-    [
-     172.4133,
-     -43.5209
-    ]
-   ]
-  },
   {
    "hw": "SH8",
    "place": "Fairlie, between the intersections of State Highway 79 and Gray Street",
