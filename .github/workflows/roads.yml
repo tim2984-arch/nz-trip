@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write # 用 GITHUB_TOKEN push 不會觸發 Pages 重新發布，要另外呼叫 API
 concurrency:
   group: roads
 jobs:
@@ -15,9 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/roads.py
-      - name: 有變才存檔並重新發布
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: 有變才存檔（push 後 Pages 會自己重新發布）
         run: |
           if [ -z "$(git status --porcelain docs/roads.json)" ]; then exit 0; fi
           git config user.name 'github-actions[bot]'
@@ -26,4 +23,3 @@ jobs:
           git commit -m '更新路況'
           git pull --rebase
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
