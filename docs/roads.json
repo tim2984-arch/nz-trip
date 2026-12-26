@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T21:57:50Z",
+ "checkedAt": "2026-12-26T02:20:48Z",
  "milford": {
   "state": "unknown",
   "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
@@ -33,10 +33,30 @@
  ],
  "nearby": [
   {
+   "hw": "SH8",
+   "place": "Fairlie, between the intersections of State Highway 79 and Gray Street",
+   "impact": "closed",
+   "text": "在你們的路線上，但日期碰不到。1/1 14:00–15:00。Due to a public event, this section of road will be closed in both directions on Friday 1st January between 2pm and 3pm. Plan your journey accordingly, allowing extra time for travel.",
+   "at": [
+    170.8293,
+    -44.1005
+   ],
+   "line": [
+    [
+     170.8287,
+     -44.0975
+    ],
+    [
+     170.8298,
+     -44.1036
+    ]
+   ]
+  },
+  {
    "hw": "SH73",
    "place": "West Melton, between the intersections of Jowers Road and Buchanans Road",
-   "impact": "closed",
-   "text": "12/25 起，結束時間未定。Due to a fire, SH73 is closed between the intersections of Jowers Road and Buchanans Road.",
+   "impact": "caution",
+   "text": "12/25 起，結束時間未定。Following a prior closure, the road is now open. Road users are advised to take extra care when driving through this area.",
    "at": [
     172.4467,
     -43.5177
@@ -57,26 +77,6 @@
     [
      172.4133,
      -43.5209
-    ]
-   ]
-  },
-  {
-   "hw": "SH8",
-   "place": "Fairlie, between the intersections of State Highway 79 and Gray Street",
-   "impact": "closed",
-   "text": "在你們的路線上，但日期碰不到。1/1 14:00–15:00。Due to a public event, this section of road will be closed in both directions on Friday 1st January between 2pm and 3pm. Plan your journey accordingly, allowing extra time for travel.",
-   "at": [
-    170.8293,
-    -44.1005
-   ],
-   "line": [
-    [
-     170.8287,
-     -44.0975
-    ],
-    [
-     170.8298,
-     -44.1036
     ]
    ]
   },
