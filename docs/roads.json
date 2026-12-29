@@ -1,29 +1,12 @@
 {
- "checkedAt": "2026-12-29T01:54:05Z",
+ "checkedAt": "2026-12-29T09:35:44Z",
  "milford": {
-  "state": "caution",
-  "text": "Te Anau, north of Smithy Creek Bridge",
-  "weather": "12/29 起，結束時間未定。Due to a crash, caution is advised along this route",
-  "next": "NZTA 12/29 14:43 更新。出發前請看官方頁。",
-  "at": [
-   168.0232,
-   -44.9369
-  ]
+  "state": "unknown",
+  "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
+  "weather": "",
+  "next": ""
  },
  "events": [
-  {
-   "hw": "SH94",
-   "place": "Te Anau, north of Smithy Creek Bridge",
-   "impact": "caution",
-   "text": "12/29 起，結束時間未定。Due to a crash, caution is advised along this route",
-   "at": [
-    168.0232,
-    -44.9369
-   ],
-   "days": [
-    "01-26"
-   ]
-  },
   {
    "hw": "SH1",
    "place": "Henley, Allanton-Waihola Road",
@@ -45,6 +28,73 @@
    ],
    "days": [
     "01-27"
+   ]
+  },
+  {
+   "hw": "SH1",
+   "place": "Dunedin to Waitati (Leith Saddle)",
+   "impact": "caution",
+   "text": "12/29 起，結束時間未定。Due to reduced visibility, caution is advised along this route.",
+   "at": [
+    170.518,
+    -45.7982
+   ],
+   "line": [
+    [
+     170.5156,
+     -45.8549
+    ],
+    [
+     170.5087,
+     -45.8513
+    ],
+    [
+     170.5163,
+     -45.8396
+    ],
+    [
+     170.504,
+     -45.8344
+    ],
+    [
+     170.5177,
+     -45.825
+    ],
+    [
+     170.5204,
+     -45.8083
+    ],
+    [
+     170.5147,
+     -45.8014
+    ],
+    [
+     170.5212,
+     -45.7952
+    ],
+    [
+     170.5504,
+     -45.7876
+    ],
+    [
+     170.5534,
+     -45.7747
+    ],
+    [
+     170.5582,
+     -45.7687
+    ],
+    [
+     170.5583,
+     -45.7559
+    ],
+    [
+     170.5687,
+     -45.7468
+    ]
+   ],
+   "days": [
+    "01-28"
    ]
   }
  ],
