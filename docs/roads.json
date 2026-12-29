@@ -1,12 +1,29 @@
 {
- "checkedAt": "2026-12-28T17:48:59Z",
+ "checkedAt": "2026-12-29T01:54:05Z",
  "milford": {
-  "state": "unknown",
-  "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
-  "weather": "",
-  "next": ""
+  "state": "caution",
+  "text": "Te Anau, north of Smithy Creek Bridge",
+  "weather": "12/29 起，結束時間未定。Due to a crash, caution is advised along this route",
+  "next": "NZTA 12/29 14:43 更新。出發前請看官方頁。",
+  "at": [
+   168.0232,
+   -44.9369
+  ]
  },
  "events": [
+  {
+   "hw": "SH94",
+   "place": "Te Anau, north of Smithy Creek Bridge",
+   "impact": "caution",
+   "text": "12/29 起，結束時間未定。Due to a crash, caution is advised along this route",
+   "at": [
+    168.0232,
+    -44.9369
+   ],
+   "days": [
+    "01-26"
+   ]
+  },
   {
    "hw": "SH1",
    "place": "Henley, Allanton-Waihola Road",
