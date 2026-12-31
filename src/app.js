@@ -127,7 +127,7 @@ function dayView(i){
  const d=DAYS[i],[km,min]=tot(d),p=PT[d.wx[0]],legs=d.legs||[],bus=legs.find(l=>l[5]);
  const wx=d.wx.map(k=>{const f=fc(k,d.d);return `<span>${esc(PLACES[k].n)}：${f?`${COND[f[0]]||''} ${+f[2]}–${+f[1]}°`:norm(k)}</span>`}).join('');
  const has=d.wx.some(k=>fc(k,d.d));
- const facts=[i<14&&['住宿',`<span>${esc(d.stay)}</span>${d.stayNote?`<span class="small">${esc(d.stayNote)}</span>`:''}`],
+ const facts=[d.ride&&['接送',`<span>${esc(d.ride[0])}</span><span class="small">${esc(d.ride[1])}</span><span class="small">客服 <a href="tel:${RIDE_TEL[1]}">${RIDE_TEL[0]}</a></span>`],i<14&&['住宿',`<span>${esc(d.stay)}</span>${d.stayNote?`<span class="small">${esc(d.stayNote)}</span>`:''}`],
   min&&['車程',`${km} 公里，純開車約 ${hm(min)}`],bus&&['車程',`巴士單程 ${bus[2]} 公里，不用自己開`],
   d.wx.length&&['天氣',wx+(has?`<span class="small">${ago(live.weather.checkedAt)}查的預報，不是即時。${FROM()}</span>`:`<span class="small">${stale('weather')?d.wx.map(k=>ext('https://www.metservice.com/'+PLACES[k].u,PLACES[k].n+'即時預報')).join('、'):'還沒有這天的預報，出發前兩週左右才有'}</span>`)],
   p&&i<14&&['日落',sunset(d.d,PT[d.wx.at(-1)][0],PT[d.wx.at(-1)][1])],
@@ -157,7 +157,7 @@ function mapView(){
  <h2>每天去哪裡</h2><ul class="days">${DAYS.map((d,i)=>{const s=tot(d);return `<li class="${i==t?'today':''}"><a href="#${id(d)}"><time>${md(d.d)} ${d.w}</time><b>${esc(d.title)}</b><span class="small">${s[0]>30?`開 ${hm(s[1])}`:''}</span></a></li>`}).join('')}</ul>
  ${spendView()}
  <h2>沒訊號的時候</h2><p>行程和地圖都存在 App 裡。加到主畫面後，有網路時先打開一次，之後沒網路也能看；天氣和路況會停在上次抓到的。導航要另外在 Google 地圖下載離線地圖。</p>
- <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、證件、付款資料和電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
+ <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、預約編號、住家地址、證件、付款資料和個人電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
 function wxView(){
  const w=live.weather,s=local().slice(0,10);
  return `<div class="wrap"><header class="head"><h1 tabindex="-1">沿途天氣</h1></header>${stamp('weather',w.source+' 預報')}

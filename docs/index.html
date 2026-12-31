@@ -157,8 +157,9 @@ moeraki:[170.8262,-45.3479,'Moeraki 圓石'],oam:[170.9712,-45.097,'Oamaru'],tim
 // leg：[從, 到, 公里, 分鐘, 導航目的地]；t：[時間, 內容, 重點]
 const DAYS=[
 {d:'01-16',w:'六',title:'桃園出發',place:'飛機上',stay:'飛機上過夜',map:null,wx:[],
+ ride:['15:15 家裡 → 桃園機場','和運機場接送，轎車，搭 NZ78'],
  sum:'傍晚的紐航直飛奧克蘭，隔天再轉國內線到基督城。',tz:'今天的時間是台灣時間',
- t:[['15:30','到桃園機場第二航廈'],['16:00','紐航櫃台報到、託運行李。請地勤把行李直掛到基督城',1],['16:45','安檢、出境'],['17:30','到登機口'],['18:30','NZ78 起飛，約 11 小時',1]],
+ t:[['15:15','和運接送車從家裡出發',1],['16:15','約這時候到桃園機場第二航廈'],['16:20','紐航櫃台報到、託運行李。請地勤把行李直掛到基督城',1],['16:45','安檢、出境'],['17:30','到登機口'],['18:30','NZ78 起飛，約 11 小時',1]],
  tips:['肉乾、肉鬆、含肉泡麵、水果、蜂蜜、種子都不能帶進紐西蘭','入境聲明（NZTD）出發前 24 小時內填，免費','護照、國際駕照、台灣駕照正本隨身帶']},
 {d:'01-17',w:'日',title:'抵達基督城',place:'基督城',stay:'The Milano Christchurch',stayNote:'14:00–20:00 入住，有車位',map:'d2',pts:['omega:取車點','chc'],wx:['chc'],
  sum:'奧克蘭轉機只有 1 小時 50 分，落地後動作要快。下午取車、採買、逛市區。',
@@ -238,8 +239,9 @@ const DAYS=[
  warn:['還車期限前的緩衝不多。Google 估純開車 3 小時 17 分，OpenStreetMap 估 3 小時 44 分。慢的話，中途都停要 13:40 才到。想保險就 08:15 出發，或跳過毛線店。'],
  tips:['還車前繞車拍照、錄影，東西全部拿下車']},
 {d:'01-30',w:'六',title:'回台北',place:'回家',stay:'回家',map:null,wx:['chc'],
+ ride:['17:00 桃園機場 → 家裡','和運機場接送，轎車，搭 NZ77。依航班實際抵達時間接送'],
  sum:'一早飛奧克蘭，接紐航直飛台北，傍晚到。',
- t:[['05:30','出門去機場',1],['08:00','基督城起飛',1],['09:25','到奧克蘭，直接轉國際線'],['10:45','NZ77 起飛',1],['17:00','到桃園（台灣時間）']],
+ t:[['05:30','出門去機場',1],['08:00','基督城起飛',1],['09:25','到奧克蘭，直接轉國際線'],['10:45','NZ77 起飛',1],['17:00','到桃園（台灣時間），和運接送車接回家',1]],
  warn:['奧克蘭轉機只有 1 小時 20 分，NZ77 一天一班。可以請紐航改早一點的國內線。','出門時間 Notion 有兩個版本：這天寫 05:30，前一天的備註寫 05:45 起床、06:15 出門。這裡先放早的。']}
 ];
 
@@ -247,6 +249,9 @@ const DAYS=[
 const SPEND=[
 {d:'2026-12-31',what:'現金換匯',who:'阿賢',twd:18004,nzd:1000}
 ];
+
+// 和運機場接送客服（公司電話）。住家地址、預約編號、聯絡人都不放進來，在 Notion
+const RIDE_TEL=['(02) 5589-0800','+886255890800'];
 
 const PLACES={
 chc:{n:'基督城',on:'1/17、1/29',lo:13,hi:23,wet:6,mm:43,u:'towns-cities/regions/christchurch/locations/christchurch/7-days'},
@@ -409,7 +414,7 @@ function dayView(i){
  const d=DAYS[i],[km,min]=tot(d),p=PT[d.wx[0]],legs=d.legs||[],bus=legs.find(l=>l[5]);
  const wx=d.wx.map(k=>{const f=fc(k,d.d);return `<span>${esc(PLACES[k].n)}：${f?`${COND[f[0]]||''} ${+f[2]}–${+f[1]}°`:norm(k)}</span>`}).join('');
  const has=d.wx.some(k=>fc(k,d.d));
- const facts=[i<14&&['住宿',`<span>${esc(d.stay)}</span>${d.stayNote?`<span class="small">${esc(d.stayNote)}</span>`:''}`],
+ const facts=[d.ride&&['接送',`<span>${esc(d.ride[0])}</span><span class="small">${esc(d.ride[1])}</span><span class="small">客服 <a href="tel:${RIDE_TEL[1]}">${RIDE_TEL[0]}</a></span>`],i<14&&['住宿',`<span>${esc(d.stay)}</span>${d.stayNote?`<span class="small">${esc(d.stayNote)}</span>`:''}`],
   min&&['車程',`${km} 公里，純開車約 ${hm(min)}`],bus&&['車程',`巴士單程 ${bus[2]} 公里，不用自己開`],
   d.wx.length&&['天氣',wx+(has?`<span class="small">${ago(live.weather.checkedAt)}查的預報，不是即時。${FROM()}</span>`:`<span class="small">${stale('weather')?d.wx.map(k=>ext('https://www.metservice.com/'+PLACES[k].u,PLACES[k].n+'即時預報')).join('、'):'還沒有這天的預報，出發前兩週左右才有'}</span>`)],
   p&&i<14&&['日落',sunset(d.d,PT[d.wx.at(-1)][0],PT[d.wx.at(-1)][1])],
@@ -439,7 +444,7 @@ function mapView(){
  <h2>每天去哪裡</h2><ul class="days">${DAYS.map((d,i)=>{const s=tot(d);return `<li class="${i==t?'today':''}"><a href="#${id(d)}"><time>${md(d.d)} ${d.w}</time><b>${esc(d.title)}</b><span class="small">${s[0]>30?`開 ${hm(s[1])}`:''}</span></a></li>`}).join('')}</ul>
  ${spendView()}
  <h2>沒訊號的時候</h2><p>行程和地圖都存在 App 裡。加到主畫面後，有網路時先打開一次，之後沒網路也能看；天氣和路況會停在上次抓到的。導航要另外在 Google 地圖下載離線地圖。</p>
- <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、證件、付款資料和電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
+ <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、預約編號、住家地址、證件、付款資料和個人電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
 function wxView(){
  const w=live.weather,s=local().slice(0,10);
  return `<div class="wrap"><header class="head"><h1 tabindex="-1">沿途天氣</h1></header>${stamp('weather',w.source+' 預報')}
