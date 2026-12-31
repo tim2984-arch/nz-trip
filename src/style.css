@@ -90,6 +90,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .days a{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:48px}
 .days time{flex:0 0 4.4em;font-variant-numeric:tabular-nums;color:var(--soft)}.days b{flex:1;min-width:0;font-weight:600}
 .days .small{white-space:nowrap;font-variant-numeric:tabular-nums}.days .today time{color:var(--route);font-weight:700}
+.spend li{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.spend time{flex:0 0 4.4em;font-variant-numeric:tabular-nums;color:var(--soft)}.spend li>span:nth-child(2){flex:1;min-width:0}
+.spend b{font-weight:600}.spend .small{display:block}
+.spend .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.spend .amt span{display:block}.spend .amt span+span{font-size:14px;color:var(--soft)}
 /* 天氣 */
 .stamp{background:var(--fill);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:16px}.stamp.old{background:var(--note)}
 .wx{border-top:1px solid var(--line);padding:16px 0 12px}

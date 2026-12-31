@@ -98,6 +98,11 @@ const DAYS=[
  warn:['奧克蘭轉機只有 1 小時 20 分，NZ77 一天一班。可以請紐航改早一點的國內線。','出門時間 Notion 有兩個版本：這天寫 05:30，前一天的備註寫 05:45 起床、06:15 出門。這裡先放早的。']}
 ];
 
+// 花費記錄：一筆一列，新的加在最後面。d＝記錄日期，what＝項目，who＝誰付，twd＝台幣，nzd＝紐幣（twd、nzd 有哪個填哪個）
+const SPEND=[
+{d:'2026-12-31',what:'現金換匯',who:'阿賢',twd:18004,nzd:1000}
+];
+
 const PLACES={
 chc:{n:'基督城',on:'1/17、1/29',lo:13,hi:23,wet:6,mm:43,u:'towns-cities/regions/christchurch/locations/christchurch/7-days'},
 tek:{n:'Tekapo',on:'1/18–19',lo:9,hi:22,wet:5,mm:38,note:'官方「即時預報」連結是附近的 Twizel',u:'rural/regions/canterbury-high-country/locations/twizel/7-days'},

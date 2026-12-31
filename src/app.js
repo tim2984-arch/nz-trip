@@ -146,11 +146,16 @@ function dayView(i){
  ${d.tips?`<h2>提醒</h2><ul class="dots">${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${d.links?`<p class="links">${d.links.map(l=>ext(l[1],l[0])).join('')}</p>`:''}
  <nav class="pn" aria-label="前後一天">${a?`<a href="#${id(a)}">← ${md(a.d)} ${esc(a.place)}</a>`:'<span></span>'}${z?`<a href="#${id(z)}">${md(z.d)} ${esc(z.place)} →</a>`:''}</nav></div></div>`}
+const num=n=>Number(n).toLocaleString('en-US');
+function spendView(){
+ return `<h2>花費記錄</h2>${SPEND.length?`<ul class="spend">${SPEND.map(s=>{const m=[s.twd!=null?`${num(s.twd)} 台幣`:'',s.nzd!=null?`${num(s.nzd)} 紐幣`:''].filter(Boolean);
+ return `<li><time>${+s.d.slice(5,7)}/${+s.d.slice(8)}</time><span><b>${esc(s.what)}</b><span class="small">${esc(s.who)}付${s.twd&&s.nzd?`，匯率 ${(s.twd/s.nzd).toFixed(2)}`:''}</span></span><span class="amt">${m.map(v=>`<span>${v}</span>`).join('')}</span></li>`}).join('')}</ul>`:'<p class="small">還沒有記錄。</p>'}`}
 function mapView(){
  const t=today(),left=Math.ceil((Date.parse('2027-01-16T00:00:00+08:00')-NOW())/864e5),all=DAYS.reduce((a,d)=>a+tot(d)[0],0);
  return `<div class="two"><div class="pic"><div class="map all"></div><p class="credit wrap">點地名看那一天。路線 © OpenStreetMap 貢獻者，地形 Natural Earth</p></div>
  <div class="wrap"><header class="head"><p class="date">2027 年 1/16 到 1/30${left>0?`，還有 ${left} 天出發`:t>=0?`，今天是第 ${t+1} 天`:''}</p><h1 tabindex="-1">紐西蘭南島自駕</h1><p class="sum">15 天，自己開約 ${Math.round(all/10)*10} 公里，從基督城繞一圈回來。</p></header>
  <h2>每天去哪裡</h2><ul class="days">${DAYS.map((d,i)=>{const s=tot(d);return `<li class="${i==t?'today':''}"><a href="#${id(d)}"><time>${md(d.d)} ${d.w}</time><b>${esc(d.title)}</b><span class="small">${s[0]>30?`開 ${hm(s[1])}`:''}</span></a></li>`}).join('')}</ul>
+ ${spendView()}
  <h2>沒訊號的時候</h2><p>行程和地圖都存在 App 裡。加到主畫面後，有網路時先打開一次，之後沒網路也能看；天氣和路況會停在上次抓到的。導航要另外在 Google 地圖下載離線地圖。</p>
  <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、證件、付款資料和電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
 function wxView(){

@@ -105,6 +105,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .days a{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:48px}
 .days time{flex:0 0 4.4em;font-variant-numeric:tabular-nums;color:var(--soft)}.days b{flex:1;min-width:0;font-weight:600}
 .days .small{white-space:nowrap;font-variant-numeric:tabular-nums}.days .today time{color:var(--route);font-weight:700}
+.spend li{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+.spend time{flex:0 0 4.4em;font-variant-numeric:tabular-nums;color:var(--soft)}.spend li>span:nth-child(2){flex:1;min-width:0}
+.spend b{font-weight:600}.spend .small{display:block}
+.spend .amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.spend .amt span{display:block}.spend .amt span+span{font-size:14px;color:var(--soft)}
 /* 天氣 */
 .stamp{background:var(--fill);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:16px}.stamp.old{background:var(--note)}
 .wx{border-top:1px solid var(--line);padding:16px 0 12px}
@@ -237,6 +241,11 @@ const DAYS=[
  sum:'一早飛奧克蘭，接紐航直飛台北，傍晚到。',
  t:[['05:30','出門去機場',1],['08:00','基督城起飛',1],['09:25','到奧克蘭，直接轉國際線'],['10:45','NZ77 起飛',1],['17:00','到桃園（台灣時間）']],
  warn:['奧克蘭轉機只有 1 小時 20 分，NZ77 一天一班。可以請紐航改早一點的國內線。','出門時間 Notion 有兩個版本：這天寫 05:30，前一天的備註寫 05:45 起床、06:15 出門。這裡先放早的。']}
+];
+
+// 花費記錄：一筆一列，新的加在最後面。d＝記錄日期，what＝項目，who＝誰付，twd＝台幣，nzd＝紐幣（twd、nzd 有哪個填哪個）
+const SPEND=[
+{d:'2026-12-31',what:'現金換匯',who:'阿賢',twd:18004,nzd:1000}
 ];
 
 const PLACES={
@@ -419,11 +428,16 @@ function dayView(i){
  ${d.tips?`<h2>提醒</h2><ul class="dots">${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${d.links?`<p class="links">${d.links.map(l=>ext(l[1],l[0])).join('')}</p>`:''}
  <nav class="pn" aria-label="前後一天">${a?`<a href="#${id(a)}">← ${md(a.d)} ${esc(a.place)}</a>`:'<span></span>'}${z?`<a href="#${id(z)}">${md(z.d)} ${esc(z.place)} →</a>`:''}</nav></div></div>`}
+const num=n=>Number(n).toLocaleString('en-US');
+function spendView(){
+ return `<h2>花費記錄</h2>${SPEND.length?`<ul class="spend">${SPEND.map(s=>{const m=[s.twd!=null?`${num(s.twd)} 台幣`:'',s.nzd!=null?`${num(s.nzd)} 紐幣`:''].filter(Boolean);
+ return `<li><time>${+s.d.slice(5,7)}/${+s.d.slice(8)}</time><span><b>${esc(s.what)}</b><span class="small">${esc(s.who)}付${s.twd&&s.nzd?`，匯率 ${(s.twd/s.nzd).toFixed(2)}`:''}</span></span><span class="amt">${m.map(v=>`<span>${v}</span>`).join('')}</span></li>`}).join('')}</ul>`:'<p class="small">還沒有記錄。</p>'}`}
 function mapView(){
  const t=today(),left=Math.ceil((Date.parse('2027-01-16T00:00:00+08:00')-NOW())/864e5),all=DAYS.reduce((a,d)=>a+tot(d)[0],0);
  return `<div class="two"><div class="pic"><div class="map all"></div><p class="credit wrap">點地名看那一天。路線 © OpenStreetMap 貢獻者，地形 Natural Earth</p></div>
  <div class="wrap"><header class="head"><p class="date">2027 年 1/16 到 1/30${left>0?`，還有 ${left} 天出發`:t>=0?`，今天是第 ${t+1} 天`:''}</p><h1 tabindex="-1">紐西蘭南島自駕</h1><p class="sum">15 天，自己開約 ${Math.round(all/10)*10} 公里，從基督城繞一圈回來。</p></header>
  <h2>每天去哪裡</h2><ul class="days">${DAYS.map((d,i)=>{const s=tot(d);return `<li class="${i==t?'today':''}"><a href="#${id(d)}"><time>${md(d.d)} ${d.w}</time><b>${esc(d.title)}</b><span class="small">${s[0]>30?`開 ${hm(s[1])}`:''}</span></a></li>`}).join('')}</ul>
+ ${spendView()}
  <h2>沒訊號的時候</h2><p>行程和地圖都存在 App 裡。加到主畫面後，有網路時先打開一次，之後沒網路也能看；天氣和路況會停在上次抓到的。導航要另外在 Google 地圖下載離線地圖。</p>
  <h2>資料來源</h2><p>行程整理自 Notion，12/25 的版本。車程用 OpenStreetMap 估，只算開車、不含停留，Google 地圖通常會短一點。店家營業時間照 Notion 寫的，出發前再看一次。訂位代碼、證件、付款資料和電話都沒有放。</p><p>天氣來自 ${ext('https://open-meteo.com/','Open-Meteo')}，路況來自 NZTA 紐西蘭公路局。</p></div></div>`}
 function wxView(){
