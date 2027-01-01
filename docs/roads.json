@@ -1,5 +1,5 @@
 {
- "checkedAt": "2027-01-01T17:24:52Z",
+ "checkedAt": "2027-01-01T23:37:11Z",
  "milford": {
   "state": "unknown",
   "text": "NZTA 清單目前沒有 SH94 事件，不代表暢通。出發前請看官方頁。",
@@ -32,6 +32,16 @@
   }
  ],
  "nearby": [
+  {
+   "hw": "SH1",
+   "place": "Leith Saddle, near Leith Valley Road intersection",
+   "impact": "delay",
+   "text": "在你們的路線上，但日期碰不到。1/5 07:00–18:00。Due to chipsealing works, there will be Stop/Go traffic management in place on Tuesday 5th January between 7am and 6pm. Plan your journey accordingly and expect up to 10 minute delays. Please note these works are weather dependent and may be postponed at short notice.",
+   "at": [
+    170.516,
+    -45.8002
+   ]
+  },
   {
    "hw": "SH82",
    "place": "Waimate to Kurow (Waihao River Bridge)",
